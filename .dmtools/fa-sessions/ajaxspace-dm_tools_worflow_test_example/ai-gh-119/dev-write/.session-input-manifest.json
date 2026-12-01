@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T05:11:01.665Z",
+  "ticketKey": "pr-123",
+  "headSha": "a7300472daa0a7dd0710de0ec5c3b42f053dc770",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:46b850158a1e4999",
+      "size": 204
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:e91aa87c60f63d5d",
+      "size": 3490
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:45b11fa35d532532",
+      "size": 1526
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:2681df6bd859df58",
+      "size": 445
+    },
+    "request.md": {
+      "hash": "fnv1a64:7754c67c495d5e7d",
+      "size": 104
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:b519bc03af65abd0",
+      "size": 688
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:dff9cf0cc9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:c7d08cb70f0401ef",
+      "size": 157
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:7754c67c495d5e7d",
+      "size": 104
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH8694UdA",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "README.md:6",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: The documented test command fails on a clean checkout**\n\n`dart test` as written here exits 1: the `chaos` tag marks tests that are red **by design** (`dart_test.yaml`: *\"The chaos tag marks tests that are red BY DESIGN … The main CI run excludes them\"*), and the repo's main CI never invokes bare `dart test` — `.github/workflows/ci.yml:45` runs `dart test --exclude-tags chaos --reporter expanded`.\n\nVerified on this PR's tree:\n\n| Command | Result | Exit |\n|---|---|---|\n| `dart test` | `106 tests passed, 1 failed` — failure: `test/chaos_data_test.dart: chaos data contract — waiting for real data` | 1 |\n| `dart test --exclude-tags chaos` | `106 tests passed` | 0 |\n\nSince the whole purpose of this PR (gh-119) is to document *the* test command, a command that reports a failure to every contributor following the README misses the ticket's intent. Suggested change:\n\n```bash\ndart test --exclude-tags chaos\n```\n\nOptionally add one sentence that the `chaos` tag (see `dart_test.yaml`) marks intentionally-red drill tests which are excluded from main CI and run directly by the Code Drill lane (`.github/workflows/ci-code-chaos.yml`)."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:8650cab4",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: The documented test command fails on a clean checkout**\n\n`dart test` as written here exits 1: the `chaos` tag marks tests that are red **by design** (`dart_test.yaml`: *\"The chaos tag marks tests that are red BY DESIGN … The main CI run excludes them\"*), and the repo's main CI never invokes bare `dart test` — `.github/workflows/ci.yml:45` runs `dart test --exclude-tags chaos --reporter expanded`.\n\nVerified on this PR's tree:\n\n| Command | Result | Exit |\n|---|---|---|\n| `dart test` | `106 tests passed, 1 failed` — failure: `test/chaos_data_test.dart: chaos data contract — waiting for real data` | 1 |\n| `dart test --exclude-tags chaos` | `106 tests passed` | 0 |\n\nSince the whole purpose of this PR (gh-119) is to document *the* test command, a command that reports a failure to every contributor following the README misses the ticket's intent. Suggested change:\n\n```bash\ndart test --exclude-tags chaos\n```\n\nOptionally add one sentence that the `chaos` tag (see `dart_test.yaml`) marks intentionally-red drill tests which are excluded from main CI and run directly by the Code Drill lane (`.github/workflows/ci-code-chaos.yml`)."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:c60a2c09",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: Docs-only PR adds a README with the test command, but the documented command `dart test` fails on a clean tree (exit 1 — the chaos-tagged test is red by design and is excluded from main CI).\n\n**Key Issues**:\n- ⚠️ README.md:6 — bare `dart test` reports `106 tests passed, 1 failed` (`test/chaos_data_test.dart` fails by design, per the `chaos` tag in `dart_test.yaml`); main CI runs `dart test --exclude-tags chaos` (`.github/workflows/ci.yml:45`). Verified on this PR's tree: `dart test` → exit 1; `dart test --exclude-tags chaos` → exit 0, 106 passed.\n\n**Next Steps**:\n1. Change the documented command to `dart test --exclude-tags chaos` (optionally with one sentence pointing at the `chaos` tag in `dart_test.yaml`)."
+    }
+  ]
+}
