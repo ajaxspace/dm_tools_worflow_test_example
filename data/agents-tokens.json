@@ -1035,5 +1035,18 @@
       "source": "reported",
       "model": "glm-5.3-flash"
     }
+  ],
+  "issue-141": [
+    {
+      "leg": "dev",
+      "at": "2026-12-01T06:10:43Z",
+      "prompt": 25068,
+      "completion": 4061,
+      "total": 29129,
+      "cacheRead": 273408,
+      "requests": 17,
+      "source": "reported",
+      "model": "glm-5.3-flash"
+    }
   ]
 }
