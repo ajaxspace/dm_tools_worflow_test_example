@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T06:17:40.655Z",
+  "ticketKey": "gh-126",
+  "headSha": "66b2c16fd12ae00874f00e04f3d2631932cbe86b",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:a016db369f02dd08",
+      "size": 1531
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:8246ea9ba4fb0258",
+      "size": 4048
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:f08013d1c6f9fc78",
+      "size": 1343
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:248c690d08ca79cd",
+      "size": 1182
+    },
+    "request.md": {
+      "hash": "fnv1a64:1c6a06df9aca06d9",
+      "size": 1412
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:9b022264078e5159",
+      "size": 691
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:beb622a1c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:a2fabc14e0ac17fb",
+      "size": 1489
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:1c6a06df9aca06d9",
+      "size": 1412
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH8695eg6",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "lib/averageOf.dart:6",
+      "resolved": false,
+      "body": "🪶 severity: NIT —\n🪶 **NIT: use `ArgumentError.value` to match the repo's error convention**\n\nEvery existing module that throws `ArgumentError` in this package uses the `.value` factory, which includes the offending value in the error for diagnostics:\n\n```dart\n// lib/truncate.dart:14\nthrow ArgumentError.value(max, 'max', 'must be non-negative');\n// lib/repeat.dart:8\nthrow ArgumentError.value(times, 'times', 'must be non-negative');\n// lib/padCenter.dart:15\nthrow ArgumentError.value(fill, 'fill', 'must not be empty');\n// lib/wrapText.dart:18\nthrow ArgumentError.value(width, 'width', 'must be positive');\n```\n\nThis PR uses the bare-message form instead:\n\n```dart\nif (xs.isEmpty) throw ArgumentError('xs must not be empty');\n```\n\nBehavior is equivalent (same exception type, ticket AC met), so this is style-only — but `ArgumentError.value(xs, 'xs', 'must not be empty')` would keep the error payload consistent with the rest of `lib/` and show the (empty) list in the message."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:c8718ef9",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "🪶 severity: NIT —\n🪶 **NIT: use `ArgumentError.value` to match the repo's error convention**\n\nEvery existing module that throws `ArgumentError` in this package uses the `.value` factory, which includes the offending value in the error for diagnostics:\n\n```dart\n// lib/truncate.dart:14\nthrow ArgumentError.value(max, 'max', 'must be non-negative');\n// lib/repeat.dart:8\nthrow ArgumentError.value(times, 'times', 'must be non-negative');\n// lib/padCenter.dart:15\nthrow ArgumentError.value(fill, 'fill', 'must not be empty');\n// lib/wrapText.dart:18\nthrow ArgumentError.value(width, 'width', 'must be positive');\n```\n\nThis PR uses the bare-message form instead:\n\n```dart\nif (xs.isEmpty) throw ArgumentError('xs must not be empty');\n```\n\nBehavior is equivalent (same exception type, ticket AC met), so this is style-only — but `ArgumentError.value(xs, 'xs', 'must not be empty')` would keep the error payload consistent with the rest of `lib/` and show the (empty) list in the message."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:5061dbc1",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: The `averageOf` feature fully satisfies the gh-126 spec (signature, empty-list `ArgumentError`, single-element, fractional results — all tested; `dart test --exclude-tags chaos` = 148 passed and `dart analyze` clean, verified on this checkout) and adds no new dependencies and touches no existing files. One code nit. The merge gate is red.\n\n**Key Issues**:\n- 🚨 **BLOCKING — CI: `merge / merge` failed** on commit `c9f35adc`. Root cause is **infrastructural, not the diff**: `AgentPackException: Failed to read registry catalog: HTTP 618 for …/IstiN/dmtools-agents/releases/download/agents-rel-20261130-151940/catalog.json` while `dmtools run machine_merge@latest` fetched its pack catalog (see `ci_failures_full.log`, 05:46:59). No file/line in this PR is attributable (`ci_violations.json`: ownership `unknown`); the PR's own code gates (test + analyze) are green. Re-run the merge workflow once the upstream release asset is reachable — no code change in this PR can fix it.\n- 🪶 NIT — `lib/averageOf.dart:6` uses a bare `ArgumentError('…')`; the repo convention (`truncate.dart`, `repeat.dart`, `padCenter.dart`, `wrapText.dart`) is `ArgumentError.value(value, 'name', 'message')`, which reports the offending value.\n\n**Digest** (not merge-relevant):\n- `lib/averageOf.dart:7` — the `fold` sum can silently wrap on 64-bit `int` overflow for very large inputs; consider documenting the supported range if it matters for callers.\n\n**Next Steps**:\n1. Re-run the `merge / merge` workflow (infra-side root cause; code gates already green).\n2. Optionally switch to `ArgumentError.value(xs, 'xs', 'must not be empty')` for consistency with the other modules."
+    }
+  ]
+}
