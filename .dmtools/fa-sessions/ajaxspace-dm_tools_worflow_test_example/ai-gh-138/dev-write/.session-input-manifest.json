@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T06:26:32.035Z",
+  "ticketKey": "gh-138",
+  "headSha": "9b650347488f99aabd958580092dd34967596cc9",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:cc17d7f890d822a8",
+      "size": 1563
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:3e57ea68297353f9",
+      "size": 4687
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:f2b01e58ee697ee9",
+      "size": 1969
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:c9fd53dd8f9f957a",
+      "size": 913
+    },
+    "request.md": {
+      "hash": "fnv1a64:899b740dbda836aa",
+      "size": 546
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:fcfa9fa7937e8d59",
+      "size": 687
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:2c472803c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:f6529c12e7409142",
+      "size": 602
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:899b740dbda836aa",
+      "size": 546
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH8695pLm",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "README.md:9",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Modules list is incomplete — missing `lib/clampNum.dart` and `lib/sumOf.dart`**\n\nAt the current head of `ai/gh-138`, `lib/` contains **13** modules, but this section lists only **11**:\n\n```\n$ ls lib/ | wc -l        → 13\n$ grep -c '^- `' README.md → 11\n```\n\nThe two missing modules arrived on this branch via the merges from `main`:\n\n- `lib/clampNum.dart` — commit `4fca64d` (feat: add clampNum pure function with unit tests, #135)\n- `lib/sumOf.dart` — commit `0064fd2` (feat(gh-125): add sumOf pure function with unit tests, #134)\n\nThe PR was authored from `a658a6c` when `lib/` had 11 files, and the two `Merge branch 'main'` commits (`7949873`, `9b65034`) landed afterwards — so the \"one bullet per file in `lib/`\" key decision from the PR description no longer holds, and the linked ticket's requirement (\"a bullet list of the lib/ files\") is only partially satisfied. Merging as-is ships a README that misstates the package contents — for a docs-only change, that is the correctness bar.\n\nSuggested fix — keep the list alphabetical and derive the two lines from their `///` doc comments:\n\n```markdown\n- `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].\n```\n(insert before the `countWords` bullet)\n\n```markdown\n- `lib/sumOf.dart` — returns the arithmetic sum of all elements in a list (0 for an empty list).\n```\n(insert between the `snakeToCamel` and `swapCase` bullets)\n\nNote: the PR description's verify command `grep -c '^- `' README.md  # 11 module bullets` also bakes in the stale count — after the fix the expected value is **13**."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:c600f5de",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Modules list is incomplete — missing `lib/clampNum.dart` and `lib/sumOf.dart`**\n\nAt the current head of `ai/gh-138`, `lib/` contains **13** modules, but this section lists only **11**:\n\n```\n$ ls lib/ | wc -l        → 13\n$ grep -c '^- `' README.md → 11\n```\n\nThe two missing modules arrived on this branch via the merges from `main`:\n\n- `lib/clampNum.dart` — commit `4fca64d` (feat: add clampNum pure function with unit tests, #135)\n- `lib/sumOf.dart` — commit `0064fd2` (feat(gh-125): add sumOf pure function with unit tests, #134)\n\nThe PR was authored from `a658a6c` when `lib/` had 11 files, and the two `Merge branch 'main'` commits (`7949873`, `9b65034`) landed afterwards — so the \"one bullet per file in `lib/`\" key decision from the PR description no longer holds, and the linked ticket's requirement (\"a bullet list of the lib/ files\") is only partially satisfied. Merging as-is ships a README that misstates the package contents — for a docs-only change, that is the correctness bar.\n\nSuggested fix — keep the list alphabetical and derive the two lines from their `///` doc comments:\n\n```markdown\n- `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].\n```\n(insert before the `countWords` bullet)\n\n```markdown\n- `lib/sumOf.dart` — returns the arithmetic sum of all elements in a list (0 for an empty list).\n```\n(insert between the `snakeToCamel` and `swapCase` bullets)\n\nNote: the PR description's verify command `grep -c '^- `' README.md  # 11 module bullets` also bakes in the stale count — after the fix the expected value is **13**."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:e413e22a",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ silent-update failure — attempt 1 at 2026-12-01T06:19:47.742Z"
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:18141c6d",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: The `## Modules` list added to README.md is stale relative to the branch head: it lists 11 modules while `lib/` now contains 13 — `clampNum.dart` (#135) and `sumOf.dart` (#134) arrived via the merges from `main` and are missing, so the ticket AC (\"a bullet list of the lib/ files\") and the PR's own \"README stays truthful to the code\" decision are not met.\n\n**Key Issues**:\n- 🚨 README.md:9 — Modules list incomplete: `lib/clampNum.dart` and `lib/sumOf.dart` absent (11 of 13 modules listed).\n\n**Next Steps**:\n1. Add bullets for `lib/clampNum.dart` and `lib/sumOf.dart` (descriptions derivable from their `///` doc comments; keep alphabetical order).\n2. Update the PR description's verify expectation from 11 to 13 module bullets (`grep -c '^- `' README.md).\n\nEverything else checks out: docs-only scope respected (only README.md touched), all 11 existing descriptions faithfully match the modules' `///` doc comments, alphabetical ordering is consistent."
+    }
+  ]
+}
