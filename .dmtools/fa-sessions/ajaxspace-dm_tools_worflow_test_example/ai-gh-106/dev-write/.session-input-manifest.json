@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T04:50:46.358Z",
+  "ticketKey": "pr-114",
+  "headSha": "5d588240f0d51c81a0ac1d10fcb9eeacb9f27893",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:905fc9466e6bfa69",
+      "size": 2780
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:d1085e7dec4068b3",
+      "size": 4178
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:bf0a5fa1164788ab",
+      "size": 1833
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:eb9e81cae1b66760",
+      "size": 1325
+    },
+    "request.md": {
+      "hash": "fnv1a64:b52b7c7113cfd02e",
+      "size": 982
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:1d1c60a9af2f15e4",
+      "size": 697
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:9f45c646c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:2afbb62acdd2d3ef",
+      "size": 1053
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:b52b7c7113cfd02e",
+      "size": 982
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH86933w4",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "lib/wrapText.dart:1",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: document the unit of `width`**\n\nThe doc comment says \"lines of at most [width] characters\", but the width\nbudget at `lib/wrapText.dart:21` (`line.length + 1 + word.length <= width`)\nis measured in UTF-16 code units, not code points. The sibling module\n`truncate.dart` goes out of its way to document this distinction\n(\"Length is measured in code points (runes), not UTF-16 code units\"), and\n`isPalindrome`/`reverse` are rune-aware — a reader of this package will\nassume the same convention here.\n\nConcretely: for astral-plane words (`'😀'` — length 6 in code units, 1\nrune), each glyph consumes 2 units of the width budget, so\n`wrapText('😀 😀 😀', 3)` packs fewer words than a reader counting\ncharacters expects. No word is ever cut, so nothing corrupts — this is a\ndocumented-contract clarity ask, not a bug.\n\nEither option works:\n\n1. State the unit in the doc comment, e.g. \"length is measured in UTF-16\n   code units\" (mirroring `truncate.dart`'s explicitness).\n2. Measure in runes for family consistency:\n   `line.runes.length + 1 + word.runes.length <= width`.\n\nMinor related note: `RegExp(r'\\s+')` follows ECMAScript semantics, so\nUnicode space separators (NBSP U+00A0, U+2028/U+2029, BOM U+FEFF) also\ncollapse into the joining single spaces — consistent with the doc's \"runs\nof whitespace\", just worth knowing. An optional test with an emoji word\nwould lock the chosen semantics in.\n\nDoes not block merge."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:0077f230",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: document the unit of `width`**\n\nThe doc comment says \"lines of at most [width] characters\", but the width\nbudget at `lib/wrapText.dart:21` (`line.length + 1 + word.length <= width`)\nis measured in UTF-16 code units, not code points. The sibling module\n`truncate.dart` goes out of its way to document this distinction\n(\"Length is measured in code points (runes), not UTF-16 code units\"), and\n`isPalindrome`/`reverse` are rune-aware — a reader of this package will\nassume the same convention here.\n\nConcretely: for astral-plane words (`'😀'` — length 6 in code units, 1\nrune), each glyph consumes 2 units of the width budget, so\n`wrapText('😀 😀 😀', 3)` packs fewer words than a reader counting\ncharacters expects. No word is ever cut, so nothing corrupts — this is a\ndocumented-contract clarity ask, not a bug.\n\nEither option works:\n\n1. State the unit in the doc comment, e.g. \"length is measured in UTF-16\n   code units\" (mirroring `truncate.dart`'s explicitness).\n2. Measure in runes for family consistency:\n   `line.runes.length + 1 + word.runes.length <= width`.\n\nMinor related note: `RegExp(r'\\s+')` follows ECMAScript semantics, so\nUnicode space separators (NBSP U+00A0, U+2028/U+2029, BOM U+FEFF) also\ncollapse into the joining single spaces — consistent with the doc's \"runs\nof whitespace\", just worth knowing. An optional test with an emoji word\nwould lock the chosen semantics in.\n\nDoes not block merge."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:196443bb",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — APPROVE\n\n**Summary**: Verified locally — `dart analyze` reports no issues and\n`dart test --exclude-tags chaos` passes (91 tests). The greedy wrap is\ncorrect (exact fill, over-long word kept uncut, whitespace collapse,\nempty input) and follows the established module pattern\n(`truncate.dart`: top-level function, doc comment, `ArgumentError.value`\non invalid width). Ticket #106 is satisfied: the function plus tests are\ndelivered, no existing files modified, no new dependencies.\n\n**Key Issues**:\n- 💡 SUGGESTION — `lib/wrapText.dart:1` — the doc does not state the unit\n  of `width`; the check at line 21 measures UTF-16 code units while the\n  package family (`truncate.dart`) documents and uses code points.\n\n**Next Steps** (polish, does not block merge):\n1. State the unit of `width` in the doc comment (or measure in runes) —\n   see the inline thread for details."
+    }
+  ]
+}
