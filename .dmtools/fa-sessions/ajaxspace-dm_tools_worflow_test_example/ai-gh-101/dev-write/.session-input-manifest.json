@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T04:27:53.217Z",
+  "ticketKey": "gh-101",
+  "headSha": "5734a1ec32474fe6d79a138b8eed38ee26b26856",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:5c6b7cbb68ee566e",
+      "size": 2454
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:5534529b97211837",
+      "size": 6350
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:6b9e5d8901ae420c",
+      "size": 2859
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:560b633767cb0ddf",
+      "size": 1174
+    },
+    "request.md": {
+      "hash": "fnv1a64:116e3871c72b66e2",
+      "size": 1462
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:11550a7b1395b67b",
+      "size": 779
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:92db5256c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:ecaea3ee6028348e",
+      "size": 1538
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:116e3871c72b66e2",
+      "size": 1462
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH8693lWt",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "lib/padCenter.dart:10",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: width semantics deviate from the package's code-point convention — astral inputs get wrong widths and corrupted output**\n\n`padCenter` measures in UTF-16 code units: `s.length` on this line, and `fill[0]` at line 14, both address single code units. The package's established convention for string-measuring utilities is code points — `lib/truncate.dart:4` documents \"Length is measured in code points (runes), not UTF-16 code units, so the cut always lands on a rune boundary\", and `test/truncate_test.dart:44,49,55` ships three dedicated tests enforcing it. The PR description cites `truncate` as the pattern source, but the measurement semantics silently diverge.\n\nVerified empirically against this diff:\n\n- `padCenter('😀', 5, '_')` → `'_😀__'` — 5 code units but 4 code points, so the documented \"always exactly [width] characters long\" promise (line 5) does not hold for non-BMP strings.\n- `padCenter('ab', 5, '😀')` → code units `[55357, 97, 98, 55357, 55357]` — `fill[0]` takes half a surrogate pair and the result contains lone surrogates (invalid string).\n\nSuggested fix: mirror `truncate` — measure `s.runes.length`, build the pad from runes, take `fill.runes.first`. If UTF-16 semantics are deliberate (they match Dart's own `String.padLeft`/`padRight`), state it in the doc comment — but as written, `truncate` and `padCenter` disagree on what \"length\" means for the same string, which mixed-use callers will trip over."
+    },
+    {
+      "id": "PRRT_kwDOVf1xH8693lY6",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "lib/padCenter.dart:8",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: doc promises an unconditional throw the code doesn't make**\n\nThe doc comment says \"Throws [ArgumentError] if [fill] is empty\" unconditionally, but the guard sits after the width early-return (lines 10–13), so empty `fill` only throws when padding is actually needed. Verified: `padCenter('ab', 2, '')` returns `'ab'` — no throw — despite the doc.\n\nTwo clean resolutions:\n\n- check `fill` before the width check, mirroring `truncate`'s unconditional guard (`lib/truncate.dart:14`), or\n- narrow the doc to \"Throws [ArgumentError] if [fill] is empty **and padding is needed**\".\n\nEither way, pin the chosen behavior with a test (e.g. `expect(padCenter('ab', 2, ''), 'ab')` or a matching `throwsArgumentError`) so the guard ordering cannot silently regress."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:d48de155",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: width semantics deviate from the package's code-point convention — astral inputs get wrong widths and corrupted output**\n\n`padCenter` measures in UTF-16 code units: `s.length` on this line, and `fill[0]` at line 14, both address single code units. The package's established convention for string-measuring utilities is code points — `lib/truncate.dart:4` documents \"Length is measured in code points (runes), not UTF-16 code units, so the cut always lands on a rune boundary\", and `test/truncate_test.dart:44,49,55` ships three dedicated tests enforcing it. The PR description cites `truncate` as the pattern source, but the measurement semantics silently diverge.\n\nVerified empirically against this diff:\n\n- `padCenter('😀', 5, '_')` → `'_😀__'` — 5 code units but 4 code points, so the documented \"always exactly [width] characters long\" promise (line 5) does not hold for non-BMP strings.\n- `padCenter('ab', 5, '😀')` → code units `[55357, 97, 98, 55357, 55357]` — `fill[0]` takes half a surrogate pair and the result contains lone surrogates (invalid string).\n\nSuggested fix: mirror `truncate` — measure `s.runes.length`, build the pad from runes, take `fill.runes.first`. If UTF-16 semantics are deliberate (they match Dart's own `String.padLeft`/`padRight`), state it in the doc comment — but as written, `truncate` and `padCenter` disagree on what \"length\" means for the same string, which mixed-use callers will trip over."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:d2da4a1d",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: doc promises an unconditional throw the code doesn't make**\n\nThe doc comment says \"Throws [ArgumentError] if [fill] is empty\" unconditionally, but the guard sits after the width early-return (lines 10–13), so empty `fill` only throws when padding is actually needed. Verified: `padCenter('ab', 2, '')` returns `'ab'` — no throw — despite the doc.\n\nTwo clean resolutions:\n\n- check `fill` before the width check, mirroring `truncate`'s unconditional guard (`lib/truncate.dart:14`), or\n- narrow the doc to \"Throws [ArgumentError] if [fill] is empty **and padding is needed**\".\n\nEither way, pin the chosen behavior with a test (e.g. `expect(padCenter('ab', 2, ''), 'ab')` or a matching `throwsArgumentError`) so the guard ordering cannot silently regress."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:90668346",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: Both ticket gates pass (`dart test` 65 green, `dart analyze` clean) and every spec edge case is covered by tests, but `padCenter` measures width in UTF-16 code units while the package's own `truncate` convention — with dedicated enforcing tests — measures in code points, which yields wrong widths and even lone-surrogate output for astral inputs.\n\n**Key Issues**:\n- ⚠️ `lib/padCenter.dart:10` — width measured in UTF-16 code units (`s.length`, `fill[0]`), silently deviating from `truncate`'s documented code-point convention (`padCenter('ab', 5, '😀')` emits lone surrogates; `padCenter('😀', 5, '_')` is 5 code units but 4 code points)\n- 💡 `lib/padCenter.dart:8` — doc promises unconditional `ArgumentError` on empty `fill`, but the guard sits after the width early-return (`padCenter('ab', 2, '')` returns `'ab'`)\n\n**Next Steps**:\n1. Measure in runes and take `fill.runes.first` like `truncate`, or explicitly document the UTF-16 semantics\n2. Move the empty-`fill` guard before the width check (or narrow the doc sentence) and pin the choice with a test\n\nTicket ACs otherwise met: signature, odd-remainder-right behavior, `width <= length` unchanged, first-`fill`-char truncation, all mandated edge cases tested, only the two prescribed files added, no new dependencies."
+    }
+  ]
+}
