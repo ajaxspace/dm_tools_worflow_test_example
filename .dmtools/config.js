@@ -12,5 +12,56 @@ module.exports = {
       review: '.dmtools/runners/fa-review.json',
       rework: '.dmtools/runners/fa-rework.json'
     }
+  },
+  // Token-burn defender per-agent patch (configLoader.resolveInstructions →
+  // jobParamPatches['token_burn_defender'].customParams.tokenBurnDefender).
+  // ADDITIVE block — the pack entry (token_burn_defender-0.0.1.zip) already
+  // ships these defaults; this block re-pins the safety knobs for THIS repo
+  // and corrects excludeWorkflows to the workflow FILENAMES that exist here
+  // (the entry's list predates the polygon kicker filename; deepMerge
+  // replaces arrays wholesale, so this list wins). Layers: defaults < entry
+  // json < THIS patch < config.tokenBurnDefender section.
+  jobParamPatches: {
+    token_burn_defender: {
+      customParams: {
+        tokenBurnDefender: {
+          // Dry-run first tick: observe and report, NEVER file an issue.
+          // Flip to false only by explicit owner decision (together with
+          // observeOnly.P4a/P5/P6 below).
+          dryRun: true,
+          // Observe-only predicates: findings land in the verdict + run
+          // summary but no issue is created for them. P4a (empty-source
+          // rows) stays observe-only until the factory-data contract is
+          // confirmed against live rows.
+          observeOnly: {
+            P4a: true,
+            P5: true,
+            P6: true
+          },
+          // The same live defaults the entry ships, re-pinned here so the
+          // polygon's sensitivity is visible without unzipping the pack.
+          graceMinutes: 15,
+          strikeThreshold: 2,
+          evalWindowRuns: 10,
+          caps: {
+            dev: 60,
+            review: 40,
+            rework: 50
+          },
+          maxKeysPerTick: 25,
+          // Filenames (runInScope matches run.workflowName): this kicker
+          // (self), the chaos drills, ci-heal, and the LEG lanes other than
+          // the monitored ai-teammate.yml.
+          excludeWorkflows: [
+            'token-burn-kicker.yml',
+            'ci-chaos.yml',
+            'ci-code-chaos.yml',
+            'ci-heal.yml',
+            'ci-params.yml',
+            'ci-geo.yml'
+          ]
+        }
+      }
+    }
   }
 };
