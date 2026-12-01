@@ -23,6 +23,14 @@ void main() {
       expect(rangeOf(3, 4), [3]);
     });
 
+    test('returns a growable list for the empty range (start >= end)', () {
+      expect(rangeOf(2, 2)..add(9), [9]);
+    });
+
+    test('returns a growable list for a non-empty range', () {
+      expect(rangeOf(0, 1)..add(9), [0, 9]);
+    });
+
     test('supports negative starts', () {
       expect(rangeOf(-2, 2), [-2, -1, 0, 1]);
     });
