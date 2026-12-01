@@ -31,6 +31,16 @@ void main() {
       expect(wrapText('  a   b\tc\n ', 2), ['a', 'b', 'c']);
     });
 
+    test('measures width in UTF-16 code units, not runes', () {
+      // '😀' is one rune but 2 UTF-16 code units, so a width of 3 fits
+      // exactly one glyph per line; a rune-counting budget would fit two.
+      expect(wrapText('😀 😀 😀', 3), ['😀', '😀', '😀']);
+    });
+
+    test('collapses Unicode space separators like NBSP into join spaces', () {
+      expect(wrapText('a\u00A0b\u2028c', 5), ['a b c']);
+    });
+
     test('throws ArgumentError for zero width', () {
       expect(() => wrapText('hello', 0), throwsArgumentError);
     });

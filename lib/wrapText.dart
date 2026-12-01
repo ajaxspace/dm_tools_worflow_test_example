@@ -1,5 +1,9 @@
 /// Greedily wraps [s] into lines of at most [width] characters.
 ///
+/// Width is measured in UTF-16 code units (the unit of [String.length]),
+/// not code points (runes): an astral-plane glyph such as `😀` counts as
+/// 2 units of the budget. Whitespace means the ECMAScript `\s` set, so
+/// Unicode space separators (NBSP, U+2028/U+2029, BOM) also split words.
 /// Splits [s] on whitespace and packs the words into lines, joined by
 /// single spaces, filling each line as far as [width] allows before
 /// starting the next one. A word longer than [width] occupies its own
