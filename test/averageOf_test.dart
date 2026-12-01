@@ -7,6 +7,16 @@ void main() {
       expect(() => averageOf([]), throwsArgumentError);
     });
 
+    test('empty-list error reports the offending argument name and value', () {
+      try {
+        averageOf([]);
+        fail('expected ArgumentError');
+      } on ArgumentError catch (e) {
+        expect(e.name, 'xs');
+        expect(e.invalidValue, isEmpty);
+      }
+    });
+
     test('returns the element itself for a single-element list', () {
       expect(averageOf([7]), 7.0);
     });

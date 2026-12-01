@@ -3,6 +3,6 @@
 ///
 /// Throws [ArgumentError] if [xs] is empty.
 double averageOf(List<int> xs) {
-  if (xs.isEmpty) throw ArgumentError('xs must not be empty');
+  if (xs.isEmpty) throw ArgumentError.value(xs, 'xs', 'must not be empty');
   return xs.fold<int>(0, (a, b) => a + b) / xs.length;
 }
