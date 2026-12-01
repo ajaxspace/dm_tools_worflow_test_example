@@ -6,14 +6,17 @@
 
 ## Modules
 
+- `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].
 - `lib/countWords.dart` — counts whitespace-separated words in a string.
 - `lib/isPalindrome.dart` — palindrome check ignoring case and whitespace.
+- `lib/medianOf.dart` — returns the median of a list as a `double` (mean of the two middle elements for even counts; throws for an empty list).
 - `lib/padCenter.dart` — centers a string in a field of a given width.
 - `lib/removeVowels.dart` — strips ASCII vowels (lower- and uppercase) from a string.
 - `lib/repeat.dart` — repeats a string a given number of times.
 - `lib/slugify.dart` — turns a string into a URL slug.
 - `lib/snakeToCamel.dart` — converts `snake_case` identifiers to `camelCase`.
 - `lib/string_utils.dart` — small string helpers: `capitalize` and `reverse`.
+- `lib/sumOf.dart` — returns the arithmetic sum of all elements in a list (0 for an empty list).
 - `lib/swapCase.dart` — flips the case of every letter in a string.
 - `lib/truncate.dart` — cuts a string to a maximum length, appending `…` when cut.
 - `lib/wrapText.dart` — greedily wraps a string into lines of a given width.
