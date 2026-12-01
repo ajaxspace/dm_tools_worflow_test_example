@@ -48,7 +48,12 @@ module.exports = {
             review: 40,
             rework: 50
           },
-          maxKeysPerTick: 25,
+          // OWNER DECISION (2026-12-01): effectively unbounded — measure the
+          // REAL cost of full-window evidence probing instead of capping at
+          // 25. Still a guard against pathology (perPage 100 bounds the run
+          // list, so the key population is bounded too). Watch EVIDENCE-BLIND
+          // disappearing from the verdict.
+          maxKeysPerTick: 1000,
           // Filenames (runInScope matches run.workflowName): this kicker
           // (self), the chaos drills, ci-heal, and the LEG lanes other than
           // the monitored ai-teammate.yml.
