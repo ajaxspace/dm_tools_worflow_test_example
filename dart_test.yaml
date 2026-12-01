@@ -1,3 +1,7 @@
+# Configures the `dart test` runner for this repo (see the workflow files
+# under .github/workflows/). Today it declares only the tag policy below;
+# per-test timeouts are intentionally left at the runner default (30s).
+#
 # The chaos tag marks tests that are red BY DESIGN (owned by drill lanes,
 # see test/chaos_data_test.dart and .github/workflows/ci-code-chaos.yml).
 # The main CI run excludes them; the Code Drill lane runs them directly.
