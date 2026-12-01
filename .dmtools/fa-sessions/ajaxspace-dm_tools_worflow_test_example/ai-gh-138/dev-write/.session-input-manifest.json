@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T06:53:34.405Z",
+  "ticketKey": "pr-146",
+  "headSha": "5d079dc7826031e377c21807937fa19ab4056904",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:d8e75b21f73bd858",
+      "size": 3775
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:1bf37317c60613b5",
+      "size": 10508
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:aad2e504be69215f",
+      "size": 113
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:709e0e9c8f9f957a",
+      "size": 913
+    },
+    "request.md": {
+      "hash": "fnv1a64:e8def8b876f0f082",
+      "size": 570
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:76316941f83c6868",
+      "size": 508
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:7b845a58c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:194d50711e0d6942",
+      "size": 634
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:e8def8b876f0f082",
+      "size": 570
+    }
+  },
+  "comments": [
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:c600f5de",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Modules list is incomplete — missing `lib/clampNum.dart` and `lib/sumOf.dart`**\n\nAt the current head of `ai/gh-138`, `lib/` contains **13** modules, but this section lists only **11**:\n\n```\n$ ls lib/ | wc -l        → 13\n$ grep -c '^- `' README.md → 11\n```\n\nThe two missing modules arrived on this branch via the merges from `main`:\n\n- `lib/clampNum.dart` — commit `4fca64d` (feat: add clampNum pure function with unit tests, #135)\n- `lib/sumOf.dart` — commit `0064fd2` (feat(gh-125): add sumOf pure function with unit tests, #134)\n\nThe PR was authored from `a658a6c` when `lib/` had 11 files, and the two `Merge branch 'main'` commits (`7949873`, `9b65034`) landed afterwards — so the \"one bullet per file in `lib/`\" key decision from the PR description no longer holds, and the linked ticket's requirement (\"a bullet list of the lib/ files\") is only partially satisfied. Merging as-is ships a README that misstates the package contents — for a docs-only change, that is the correctness bar.\n\nSuggested fix — keep the list alphabetical and derive the two lines from their `///` doc comments:\n\n```markdown\n- `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].\n```\n(insert before the `countWords` bullet)\n\n```markdown\n- `lib/sumOf.dart` — returns the arithmetic sum of all elements in a list (0 for an empty list).\n```\n(insert between the `snakeToCamel` and `swapCase` bullets)\n\nNote: the PR description's verify command `grep -c '^- `' README.md  # 11 module bullets` also bakes in the stale count — after the fix the expected value is **13**."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:ff203cfd",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "# Reply — thread `PRRT_kwDOVf1xH8695pLm` (README.md:9)\n\nFixed as WS-1, commit aa8354a — `README.md` (`## Modules`), `test/readme_modules_test.dart`.\n\nThe `## Modules` list now covers every module in `lib/`:\n\n- Added `- `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].` before the `countWords` bullet (as suggested).\n- Added `- `lib/sumOf.dart` — returns the arithmetic sum of all elements in a list (0 for an empty list).` — placed after `string_utils` to keep strict alphabetical order (`string_utils` < `sumOf`: `t` < `u`), not directly between `snakeToCamel` and `swapCase` as sketched, since that would have broken the ordering the audit praised.\n- Also added the third module that had gone missing at the current head: `medianOf.dart` (from #137) landed via the merge `23e802a` after this thread was opened, so the list was stale by three modules, not two. Both fixes derive from the modules' `///` doc comments, keeping the list truthful to the code.\n\nVerified at head aa8354a:\n\n```bash\n$ ls lib/*.dart | wc -l        → 14\n$ grep -c '^- `' README.md     → 14\n```\n\nThe new regression test `test/readme_modules_test.dart` fails whenever the README list drifts out of sync with `lib/` (reproduced RED at 11 vs 14 before the fix; GREEN after). `dart test --exclude-tags chaos` — 163 tests pass.\n\nThe PR description's verify expectation (`grep -c '^- `' README.md → 11`) is stale; the correct value at the new head is **14**."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:0101d521",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Modules list is stale again at head `29140fb` — README lists 14 of `lib/`'s 18 modules, and the PR's own pin test fails (red CI)**\n\nThis is finding F1 re-introduced by the newer merges from `main`. The fix at `aa8354a` correctly added `clampNum.dart`, `medianOf.dart`, `sumOf.dart` (14 = 14 at that head), but four more modules landed on the branch afterwards and are not listed:\n\n```\n$ ls lib/*.dart | wc -l        → 18\n$ grep -c '^- `' README.md     → 14\n```\n\nMissing bullets (source: `///` doc comments):\n\n- `lib/chunkOf.dart` — commit `ee70e12` (#145, gh-130)\n- `lib/flattenOf.dart` — commit `0eeff84` (#144, gh-131)\n- `lib/rotateOf.dart` — commit `46c613c` (#148, gh-132)\n- `lib/uniqueOf.dart` — commit `832f374` (#143, gh-128)\n\n**This is not only a docs gap — it breaks CI.** The regression test this PR adds, `test/readme_modules_test.dart`, pins the list to `lib/` and is RED at the current head (run locally at `29140fb`):\n\n```\n::error::0 tests passed, 1 failed.\nWhich: at location [0] is 'clampNum.dart' instead of 'chunkOf.dart'\n```\n\n`ci.yml:45` runs `dart test --exclude-tags chaos` over the whole suite, so the PR cannot go green as-is. The ticket requirement (\"one bullet per file in `lib/`\") and the PR's own key decision (\"README stays truthful to the code\") are again only partially met.\n\nSuggested fix — insert alphabetically, derived from each module's doc comment:\n\n```markdown\n- `lib/chunkOf.dart` — splits a list into consecutive chunks of at most `size` elements, preserving order.\n```\n(between the `clampNum` and `countWords` bullets)\n\n```markdown\n- `lib/flattenOf.dart` — flattens a list of lists of int one level deep.\n```\n(between the `countWords` and `isPalindrome` bullets)\n\n```markdown\n- `lib/rotateOf.dart` — returns a new list with the elements rotated left by `k` positions.\n```\n(between the `repeat` and `slugify` bullets)\n\n```markdown\n- `lib/uniqueOf.dart` — returns a new list with duplicates removed, keeping the first occurrence of every element.\n```\n(between the `truncate` and `wrapText` bullets)\n\nAfter the fix, the expected counts are `ls lib/*.dart | wc -l → 18` and `grep -c '^- `' README.md → 18`; `dart test test/readme_modules_test.dart` must be green."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:4418db2d",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "# Reply — thread `PRRT_kwDOVf1xH86954sk` (README.md:9)\n\nFixed as WS-2 [gh-138], commit 9fb1178 — `README.md` (`## Modules`, +5 lines).\n\nAll four missing bullets from this finding are added, derived from each module's `///` doc comment:\n\n- `- `lib/chunkOf.dart` — splits a list into consecutive chunks of at most `size` elements, preserving order.` (as suggested)\n- `- `lib/flattenOf.dart` — flattens a list of lists of int one level deep.` (as suggested, between `countWords` and `isPalindrome`)\n- `- `lib/rotateOf.dart` — returns a new list with the elements rotated left by `k` positions.` (as suggested, between `repeat` and `slugify`)\n- `- `lib/uniqueOf.dart` — returns a new list with duplicates removed, keeping the first occurrence of every element.` (as suggested, between `truncate` and `wrapText`)\n\nTwo placement notes, both to keep the strict alphabetical order the pin test enforces (`test/readme_modules_test.dart` compares the bullets against `lib/` sorted with Dart's `List.sort`):\n\n- `chunkOf` is inserted **before** `clampNum`, not between `clampNum` and `countWords` as sketched: Dart code-unit order is `chunkOf.dart` < `clampNum.dart` (`h` < `l`), so the suggested position would have kept the pin test red (exactly the failure mode reported — `at location [0] is 'clampNum.dart' instead of 'chunkOf.dart'`).\n- A fifth module arrived after this thread was written: `lib/rangeOf.dart` (gh-129, #142) landed via the merge `956e293`/`317686d` (head moved from `29140fb` to `317686d`), bringing `lib/` to **19** modules, not 18. Added `- `lib/rangeOf.dart` — returns the integers from `start` up to `end` exclusive, in ascending order.` (between `padCenter` and `removeVowels`), derived from its `///` doc comment.\n\nVerified at head 9fb1178 (TDD: pin test reproduced RED before the fix — `0 tests passed, 1 failed`, same `clampNum.dart` vs `chunkOf.dart` mismatch — then GREEN after):\n\n```bash\n$ ls lib/*.dart | wc -l        → 19\n$ grep -c '^- `' README.md     → 19\n$ dart test test/readme_modules_test.dart → 1 test passed\n$ dart test --exclude-tags chaos → 203 tests passed\n```\n\nThe PR description's verify expectation (`grep -c '^- `' README.md → 11, \"142 tests pass\") is stale; the correct values at the new head are **19** module bullets and **203** tests."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:e413e22a",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ silent-update failure — attempt 1 at 2026-12-01T06:19:47.742Z"
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:18141c6d",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: The `## Modules` list added to README.md is stale relative to the branch head: it lists 11 modules while `lib/` now contains 13 — `clampNum.dart` (#135) and `sumOf.dart` (#134) arrived via the merges from `main` and are missing, so the ticket AC (\"a bullet list of the lib/ files\") and the PR's own \"README stays truthful to the code\" decision are not met.\n\n**Key Issues**:\n- 🚨 README.md:9 — Modules list incomplete: `lib/clampNum.dart` and `lib/sumOf.dart` absent (11 of 13 modules listed).\n\n**Next Steps**:\n1. Add bullets for `lib/clampNum.dart` and `lib/sumOf.dart` (descriptions derivable from their `///` doc comments; keep alphabetical order).\n2. Update the PR description's verify expectation from 11 to 13 module bullets (`grep -c '^- `' README.md).\n\nEverything else checks out: docs-only scope respected (only README.md touched), all 11 existing descriptions faithfully match the modules' `///` doc comments, alphabetical ordering is consistent."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:7b9c65f8",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: F1 is re-introduced at head `29140fb`: after the fix commit `aa8354a` (14 = 14), four more merges from `main` (`chunkOf`, `flattenOf`, `rotateOf`, `uniqueOf`) brought `lib/` to 18 modules while the README list stayed at 14 — and the PR's own `test/readme_modules_test.dart` pin is now RED, breaking CI (`ci.yml:45`).\n\n**Key Issues**:\n- 🚨 README.md:9 — Modules list incomplete again: 14 of 18 modules listed; the pin test this PR adds fails at head (0 passed, 1 failed).\n\n**Next Steps**:\n1. Add the four missing bullets alphabetically (`chunkOf`, `flattenOf`, `rotateOf`, `uniqueOf`), derived from their `///` doc comments.\n2. Update the PR description's verify expectations — `grep -c '^- `' README.md` → 18 (not 11), and the \"docs-only change; no source or test files touched\" / \"142 tests pass\" statements no longer match the branch (a test file was added and the suite count changed).\n\nEverything else checks out: the four merged modules (`chunkOf`, `flattenOf`, `medianOf`, `rotateOf`, `uniqueOf`) and their tests reviewed — correct semantics (incl. `rotateOf` negative-`k` modulo wrap and `medianOf` even-count mean), thorough edge-case coverage, consistent with the repo's test style; the `aa8354a` alphabetical ordering and the sumOf placement note from the previous round are preserved."
+    }
+  ]
+}
