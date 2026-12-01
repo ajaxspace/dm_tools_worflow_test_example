@@ -1,0 +1,15 @@
+{
+  "parent": {
+    "path": ".dmtools/packs/token_burn_defender-0.0.1.zip"
+  },
+  "params": {
+    "jobParams": {
+      "repo": "ajaxspace/dm_tools_worflow_test_example"
+    },
+    "customParams": {
+      "tokenBurnDefender": {
+        "dryRun": true
+      }
+    }
+  }
+}
