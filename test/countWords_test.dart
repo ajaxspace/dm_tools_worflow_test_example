@@ -43,7 +43,7 @@ void main() {
       expect(countWords("don't stop"), 2);
     });
 
-    test('keeps punctuation attached so hyphenated words count as one', () {
+    test('splits on spaces so a hyphenated word is one token', () {
       expect(countWords('well-known fact'), 2);
     });
   });
