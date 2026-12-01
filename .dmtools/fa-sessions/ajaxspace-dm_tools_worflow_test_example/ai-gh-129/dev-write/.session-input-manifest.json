@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T06:30:18.987Z",
+  "ticketKey": "pr-142",
+  "headSha": "cb1f0041a6681f66414396016a81ca7771bc85e6",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_classification.json": {
+      "hash": "fnv1a64:6aa9a9b47814a72d",
+      "size": 88
+    },
+    "ci_failures.md": {
+      "hash": "fnv1a64:df791da9e497523c",
+      "size": 33962
+    },
+    "ci_failures_full.log": {
+      "hash": "fnv1a64:0b838b05d256795f",
+      "size": 33376
+    },
+    "ci_violations.json": {
+      "hash": "fnv1a64:957875f46f7e6dc8",
+      "size": 307
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:56e06674a0c74ca5",
+      "size": 1632
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:24d764a2e7ae481f",
+      "size": 3187
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:2f825b343a7110d7",
+      "size": 1447
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:8d006baf714be0b3",
+      "size": 450
+    },
+    "request.md": {
+      "hash": "fnv1a64:142f16eb85840399",
+      "size": 108
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:74709f6774d0621c",
+      "size": 696
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:7918508bc9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:1fb719b04db81fff",
+      "size": 161
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:142f16eb85840399",
+      "size": 108
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH8695pZS",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "lib/rangeOf.dart:5",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: Document (or unify) the mutability of the returned list**\n\nThe empty-result branch returns `const []` (line 5), which is an **unmodifiable** list, while the non-empty branch returns `List<int>.generate(...)` — a **growable** list. The mutability of the result therefore depends on whether the range happened to be empty, and the doc comment doesn't mention it.\n\nVerified on this branch (`dart run` probe):\n\n```dart\nfinal empty = rangeOf(2, 2);\nempty.add(9);   // throws UnsupportedError\nfinal nonEmpty = rangeOf(0, 1);\nnonEmpty.add(9); // OK → [0, 9]\n```\n\nA caller that treats the result as its own list (`rangeOf(a, b)..add(marker)`) works for every non-empty range and crashes only on the empty case.\n\nOptions:\n- `return <int>[];` — makes both branches growable, behavior consistent (one-char-class change); or\n- keep `const []` and document it: `/// The returned list is growable; the empty result is unmodifiable.`\n\nEither way the ticket AC (\"when `start >= end` returns an empty list\") stays satisfied — this is contract clarity, not a bug."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:67b14cdd",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: Document (or unify) the mutability of the returned list**\n\nThe empty-result branch returns `const []` (line 5), which is an **unmodifiable** list, while the non-empty branch returns `List<int>.generate(...)` — a **growable** list. The mutability of the result therefore depends on whether the range happened to be empty, and the doc comment doesn't mention it.\n\nVerified on this branch (`dart run` probe):\n\n```dart\nfinal empty = rangeOf(2, 2);\nempty.add(9);   // throws UnsupportedError\nfinal nonEmpty = rangeOf(0, 1);\nnonEmpty.add(9); // OK → [0, 9]\n```\n\nA caller that treats the result as its own list (`rangeOf(a, b)..add(marker)`) works for every non-empty range and crashes only on the empty case.\n\nOptions:\n- `return <int>[];` — makes both branches growable, behavior consistent (one-char-class change); or\n- keep `const []` and document it: `/// The returned list is growable; the empty result is unmodifiable.`\n\nEither way the ticket AC (\"when `start >= end` returns an empty list\") stays satisfied — this is contract clarity, not a bug."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:8930d650",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — APPROVE\n\n**Summary**: Clean, well-scoped implementation of the `rangeOf` ticket: both files match the requested signature/behavior, all required edge cases (start ≥ end, single-element, negative starts) are tested, no existing files touched, no new dependencies, `dart analyze` clean and all 161 tests pass locally. One suggestion: the empty result is an unmodifiable `const []` while non-empty results are growable — document or unify the mutability contract.\n\n**Next Steps**:\n1. Optional: return `<int>[]` instead of `const []` (or document the mutability difference) — see inline comment on `lib/rangeOf.dart:5`"
+    }
+  ]
+}
