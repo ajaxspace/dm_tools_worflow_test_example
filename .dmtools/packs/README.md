@@ -14,6 +14,7 @@ agent behavior without forking the upstream release machinery.
 | `pr_review-0.1.370.zip` | 0.1.370 | release `agents-rel-20261124-152823` |
 | `pr_rework-0.1.369.zip` | 0.1.369 | release `agents-rel-20261124-152823` |
 | `token_burn_defender-0.0.1.zip` | 0.0.1 | IstiN/dmtools-agents `feat/token-burn-defender` @ 8d785b1fe8 (compile `dmtools compile token_burn_defender.json --version 0.0.1`; PR IstiN/dmtools-agents#1572) |
+| `token_burn_defender-0.0.2.zip` | 0.0.2 | IstiN/dmtools-agents `feat/token-burn-defender` @ 3b79cbf3b9 — scope field from the raw record's `path` basename (blindness fix); SUPERSEDES 0.0.1 |
 
 Each `<agent>-<version>.zip` ships with a `<name>.sha256` sidecar recorded at
 download time. The committed zips are 1:1 upstream artifacts — verify with:
