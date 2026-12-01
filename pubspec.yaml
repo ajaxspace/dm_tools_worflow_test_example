@@ -1,5 +1,5 @@
 name: dm_tools_worflow_test_example
-description: Workflow test example package.
+description: "Workflow experiment package: pure utility modules with tests."
 publish_to: none
 
 environment:
