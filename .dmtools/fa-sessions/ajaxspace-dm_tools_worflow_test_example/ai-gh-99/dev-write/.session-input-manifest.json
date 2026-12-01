@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T04:26:38.054Z",
+  "ticketKey": "gh-99",
+  "headSha": "0f245a63304e5151814dda71ece2534bfe4dcb73",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:048127af1c59576f",
+      "size": 2233
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:d65db080b35c1bd7",
+      "size": 3998
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:5b278c9edf625006",
+      "size": 2170
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:ddf5ddbb538c3e5a",
+      "size": 1233
+    },
+    "request.md": {
+      "hash": "fnv1a64:f947ef4ef103231c",
+      "size": 1294
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:e0e22a2c2118db56",
+      "size": 542
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:91502567c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:481c389f0a372744",
+      "size": 1370
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:f947ef4ef103231c",
+      "size": 1294
+    }
+  },
+  "comments": [
+    {
+      "id": "thread-1",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: `countWords` is correctly implemented and fully ticket-compliant — exactly the 2 files the ticket names, no existing files touched, no new dependencies, `dart analyze` clean and `dart test --exclude-tags chaos` passes 66/66 locally (11 new tests cover every mandated edge case). The only blocker is CI: the `merge / merge` check is red on head `d0f70f2`.\n\n**Key Issues**:\n- 🚨 **BLOCKING — CI red: `merge / merge` failed on `d0f70f27`** ([run](https://github.com/ajaxspace/dm_tools_worflow_test_example/actions/runs/46574811494/job/142394549761)). Root cause is infra, not this diff: `AgentPackException: Failed to read registry catalog: HTTP 618 for https://github.com/IstiN/dmtools-agents/releases/download/agents-rel-20261130-151940/catalog.json` — the factory-merge workflow died fetching its own agents-pack registry before evaluating the PR (full log: `ci_failures_full.log`). The machine classification agrees (`ci_classification.json`: `owned`, `confirmedBy other-pr`; `ci_violations.json`: no attributable file/line), and the PR's own `dev` check is green. No code change in this PR can fix it — the gate needs a green re-run.\n\n**Digest (🪶 NIT)**:\n- test/countWords_test.dart:47 — test name \"keeps punctuation attached so hyphenated words count as one\" asserts `2`; correct intent (`well-known` = 1 word + `fact` = 1 word) but the name stumbles the reader — e.g. `splits on spaces so a hyphenated word is one token` would state the expectation directly.\n\n**Next Steps**:\n1. Re-run the `merge / merge` gate (the empty re-trigger commit `d0f70f2` is already pushed) — if the catalog fetch keeps failing, the factory/registry side (`agents-rel-20261130-151940` catalog) needs attention, not this PR.\n2. Optionally rename the hyphenation test (digest NIT above) — not merge-blocking."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-01:3e750a45",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: `countWords` is correctly implemented and fully ticket-compliant — exactly the 2 files the ticket names, no existing files touched, no new dependencies, `dart analyze` clean and `dart test --exclude-tags chaos` passes 66/66 locally (11 new tests cover every mandated edge case). The only blocker is CI: the `merge / merge` check is red on head `d0f70f2`.\n\n**Key Issues**:\n- 🚨 **BLOCKING — CI red: `merge / merge` failed on `d0f70f27`** ([run](https://github.com/ajaxspace/dm_tools_worflow_test_example/actions/runs/46574811494/job/142394549761)). Root cause is infra, not this diff: `AgentPackException: Failed to read registry catalog: HTTP 618 for https://github.com/IstiN/dmtools-agents/releases/download/agents-rel-20261130-151940/catalog.json` — the factory-merge workflow died fetching its own agents-pack registry before evaluating the PR (full log: `ci_failures_full.log`). The machine classification agrees (`ci_classification.json`: `owned`, `confirmedBy other-pr`; `ci_violations.json`: no attributable file/line), and the PR's own `dev` check is green. No code change in this PR can fix it — the gate needs a green re-run.\n\n**Digest (🪶 NIT)**:\n- test/countWords_test.dart:47 — test name \"keeps punctuation attached so hyphenated words count as one\" asserts `2`; correct intent (`well-known` = 1 word + `fact` = 1 word) but the name stumbles the reader — e.g. `splits on spaces so a hyphenated word is one token` would state the expectation directly.\n\n**Next Steps**:\n1. Re-run the `merge / merge` gate (the empty re-trigger commit `d0f70f2` is already pushed) — if the catalog fetch keeps failing, the factory/registry side (`agents-rel-20261130-151940` catalog) needs attention, not this PR.\n2. Optionally rename the hyphenation test (digest NIT above) — not merge-blocking."
+    }
+  ]
+}
