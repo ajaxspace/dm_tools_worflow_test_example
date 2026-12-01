@@ -6,9 +6,11 @@
 
 ## Modules
 
+- `lib/averageOf.dart` — returns the arithmetic mean of a list as a `double` (true division; throws for an empty list).
 - `lib/chunkOf.dart` — splits a list into consecutive chunks of at most `size` elements, preserving order.
 - `lib/clampNum.dart` — clamps a number to the inclusive range [`min`, `max`].
 - `lib/countWords.dart` — counts whitespace-separated words in a string.
+- `lib/firstEven.dart` — returns the first even element of a list, or `null` when there is none.
 - `lib/flattenOf.dart` — flattens a list of lists of int one level deep.
 - `lib/isPalindrome.dart` — palindrome check ignoring case and whitespace.
 - `lib/medianOf.dart` — returns the median of a list as a `double` (mean of the two middle elements for even counts; throws for an empty list).
