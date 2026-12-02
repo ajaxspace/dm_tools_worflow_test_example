@@ -16,6 +16,7 @@ agent behavior without forking the upstream release machinery.
 | `token_burn_defender-0.0.1.zip` | 0.0.1 | IstiN/dmtools-agents `feat/token-burn-defender` @ 8d785b1fe8 (compile `dmtools compile token_burn_defender.json --version 0.0.1`; PR IstiN/dmtools-agents#1572) |
 | `token_burn_defender-0.0.2.zip` | 0.0.2 | IstiN/dmtools-agents `feat/token-burn-defender` @ 3b79cbf3b9 — scope field from the raw record's `path` basename (blindness fix); SUPERSEDES 0.0.1 |
 | `token_burn_defender-0.0.3.zip` | 0.0.3 | IstiN/dmtools-agents `feat/token-burn-defender` @ a428b8dbbd — landing-history anchor (post-merge keys never strike) + verdict determinism + 'Automated Code Review' marker; SUPERSEDES 0.0.2 |
+| `token_burn_defender-0.0.4.zip` | 0.0.4-local | 0.0.3 + polygon-local hotfix: `tokenBurnIo.createIssue` filing bridge args `workspace/repository` → `owner/repo` (github_create_issue/github_add_labels are write-validated bridges; dry-run never exercised them — first enforcing tick 46802515766 filed=0 with 'requires owner/repo'); SUPERSEDES 0.0.3 |
 
 Each `<agent>-<version>.zip` ships with a `<name>.sha256` sidecar recorded at
 download time. The committed zips are 1:1 upstream artifacts — verify with:
