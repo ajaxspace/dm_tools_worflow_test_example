@@ -17,6 +17,7 @@ agent behavior without forking the upstream release machinery.
 | `token_burn_defender-0.0.2.zip` | 0.0.2 | IstiN/dmtools-agents `feat/token-burn-defender` @ 3b79cbf3b9 — scope field from the raw record's `path` basename (blindness fix); SUPERSEDES 0.0.1 |
 | `token_burn_defender-0.0.3.zip` | 0.0.3 | IstiN/dmtools-agents `feat/token-burn-defender` @ a428b8dbbd — landing-history anchor (post-merge keys never strike) + verdict determinism + 'Automated Code Review' marker; SUPERSEDES 0.0.2 |
 | `token_burn_defender-0.0.4.zip` | 0.0.4-local | 0.0.3 + polygon-local hotfix: `tokenBurnIo.createIssue` filing bridge args `workspace/repository` → `owner/repo` (github_create_issue/github_add_labels are write-validated bridges; dry-run never exercised them — first enforcing tick 46802515766 filed=0 with 'requires owner/repo'); SUPERSEDES 0.0.3 |
+| `token_burn_defender-0.0.5.zip` | 0.0.5 | IstiN/dmtools-agents `feat/token-burn-defender` @ 44e14087d0 — filing stamps agent:skip on the ANCHOR ticket (ci-heal incident-labeling mirror; `labelAnchor` gate, default true) + owner/repo filing args upstreamed; dormant while dryRun:true; SUPERSEDES 0.0.4-local |
 
 Each `<agent>-<version>.zip` ships with a `<name>.sha256` sidecar recorded at
 download time. The committed zips are 1:1 upstream artifacts — verify with:
