@@ -25,11 +25,12 @@ module.exports = {
     token_burn_defender: {
       customParams: {
         tokenBurnDefender: {
-          // ENFORCING ONE-SHOT PROOF (owner go 2026-12-01: «надо чтобы
-          // останавливало ноги»): P1-P3 file real needs-human issues;
-          // observeOnly P4a/P5/P6 stays TRUE. Revert to dryRun:true after
-          // the stop-proof unless the owner extends enforcing.
-          dryRun: false,
+          // Dry-run default restored after the enforcing one-shot proved
+          // filing (issue #160 for gh-154, tick 46804531484, filed=1) and
+          // the stop-proof (agent:skip gate bypass, run 46805181320).
+          // Flip to false only by explicit owner decision (together with
+          // observeOnly P4a/P5/P6 below).
+          dryRun: true,
           // Observe-only predicates: findings land in the verdict + run
           // summary but no issue is created for them. P4a (empty-source
           // rows) stays observe-only until the factory-data contract is
