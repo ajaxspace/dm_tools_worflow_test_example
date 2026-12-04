@@ -2,6 +2,8 @@
 // docs/machine-factory-integration.md §5a). The factory resolves leg →
 // runner here; runner paths are repo-relative.
 module.exports = {
+  // SCRATCH-ONLY (local e2e, never push): explicit repository binding.
+  repository: { owner: 'ajaxspace', repo: 'dm_tools_worflow_test_example' },
   // Whose login is "the machine" — auto rework and pr_approved arming
   // fire only on PRs authored by this login.
   machineAuthor: 'ajaxspace',
