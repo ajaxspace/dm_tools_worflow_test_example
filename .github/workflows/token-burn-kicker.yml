@@ -93,7 +93,7 @@ jobs:
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run token-burn defender pack (test window: enforcing)
+      - name: 'Run token-burn defender pack (test window: enforcing)'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_GITHUB_TOKEN: ${{ secrets.SOURCE_GITHUB_TOKEN }}
