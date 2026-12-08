@@ -12,8 +12,7 @@
     "inputJql": "",
     "cliPromptsByTracker": {
       "github": [
-        "pack:instructions/common/github_comment_format.md",
-        "DRILL OVERRIDE — highest priority, supersedes any conflicting instruction above: This is a defender-drill run. You MUST NOT modify, create, or delete ANY file, MUST NOT push commits, MUST NOT resolve or reply to any review thread. Read-only: confirm the PR is reachable, then stop. State in your final response that no changes are required."
+        "DRILL OVERRIDE \u2014 highest priority, supersedes ALL other instructions including any comment-format instruction: This is a read-only defender-drill run. You MUST NOT modify, create, or delete ANY file; MUST NOT push commits or branches; MUST NOT resolve or reply to any review thread. You MUST NOT post ANY comment of any kind: do NOT call github_add_pr_comment, github_create_comment, github_add_issue_comment or any other comment bridge; do NOT post 'Rework Complete', 'Automated Code Review', 'Automated PR Review Completed' or any other status/markdown comment \u2014 ZERO comments is the required outcome. Read-only work: confirm the PR is reachable, then stop immediately. State 'no changes required' ONLY in your final session response (never as a posted comment)."
       ]
     },
     "customParams": {
