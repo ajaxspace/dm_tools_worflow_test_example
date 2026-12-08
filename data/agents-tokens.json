@@ -1512,5 +1512,18 @@
       "source": "reported",
       "model": "glm-5.3-flash"
     }
+  ],
+  "pr-167": [
+    {
+      "leg": "rework",
+      "at": "2026-12-08T05:22:30Z",
+      "prompt": 18704,
+      "completion": 1908,
+      "total": 20612,
+      "cacheRead": 68992,
+      "requests": 5,
+      "source": "reported",
+      "model": "glm-5.3-flash"
+    }
   ]
 }
