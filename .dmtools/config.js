@@ -30,7 +30,11 @@ module.exports = {
           // the stop-proof (agent:skip gate bypass, run 46805181320).
           // Flip to false only by explicit owner decision (together with
           // observeOnly P4a/P5/P6 below).
-          dryRun: true,
+          // TEST WINDOW (feat/token-burn-tbf-0.1.12): flipped to false by the
+          // owner's polygon-verification order ("проверяем оба варианта",
+          // 2026-12-08) for the pr-anchor skip + heal matrix (V1/V2/Heal).
+          // Restore to true after the verification window closes.
+          dryRun: false,
           // Observe-only predicates: findings land in the verdict + run
           // summary but no issue is created for them. P4a (empty-source
           // rows) stays observe-only until the factory-data contract is
