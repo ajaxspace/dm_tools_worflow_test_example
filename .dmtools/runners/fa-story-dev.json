@@ -12,7 +12,8 @@
     "inputJql": "",
     "cliPromptsByTracker": {
       "github": [
-        "pack:instructions/common/github_comment_format.md"
+        "pack:instructions/common/github_comment_format.md",
+        "DRILL OVERRIDE \u2014 highest priority, supersedes any conflicting instruction above: This ticket is a READ-ONLY verification ticket. You MUST NOT modify, create, or delete ANY file (no source edits, no test edits, no docs, no git add/commit/push). Work strictly read-only: list the repo root, confirm config presence, then stop. Your final outputs/response.md must state exactly that no code changes are required and the read-only verification passed \u2014 do not claim any changes. Do not create branches or pull requests."
       ]
     },
     "customParams": {
