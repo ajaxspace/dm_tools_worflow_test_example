@@ -1,30 +1,4 @@
 {
-  "issue-4": [
-    {
-      "leg": "dev",
-      "at": "2026-11-25T05:18:42Z",
-      "prompt": 26343,
-      "completion": 4449,
-      "total": 30792,
-      "cacheRead": 372160,
-      "requests": 17,
-      "source": "reported",
-      "model": "glm-5.3-flash"
-    }
-  ],
-  "issue-9": [
-    {
-      "leg": "dev",
-      "at": "2026-11-25T07:58:22Z",
-      "prompt": 39959,
-      "completion": 4190,
-      "total": 44149,
-      "cacheRead": 339776,
-      "requests": 13,
-      "source": "reported",
-      "model": "glm-5.3-flash"
-    }
-  ],
   "issue-12": [
     {
       "leg": "dev",
@@ -1646,6 +1620,17 @@
       "cacheRead": 1336704,
       "requests": 19,
       "source": "reported",
+      "model": "glm-5.3-flash"
+    },
+    {
+      "leg": "rework",
+      "at": "2026-12-09T19:03:13Z",
+      "prompt": 227378,
+      "completion": 17425,
+      "total": 244803,
+      "cacheRead": 1283968,
+      "requests": 21,
+      "source": "",
       "model": "glm-5.3-flash"
     }
   ]
