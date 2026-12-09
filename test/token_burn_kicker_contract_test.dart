@@ -121,6 +121,27 @@ void main() {
               'and repo history proved this json cannot block them — the '
               '0.0.3 one-shot filed #160 with json dryRun:true.');
     });
+
+    test('pins the released pack line (0.2.1) — the branch-build zip is '
+        'not re-vendored (thread PRRT_kwDOVf1xH87BkqAM)', () {
+      final json =
+          jsonDecode(File(runnerJsonPath).readAsStringSync())
+              as Map<String, dynamic>;
+      final parent = json['parent'] as Map<String, dynamic>;
+      expect(parent['path'], '.dmtools/packs/token_burn_defender-0.2.1.zip',
+          reason: 'PR #173 shipped pack 0.2.1 (sourceCommit 7cbf1841) to '
+              'main with the anchor-heal logic this PR verified PLUS the '
+              'epoch probe shape tolerance fix; keeping the 0.1.12-tbf.1 '
+              'pin would downgrade main\'s defender and hand any post-merge '
+              'dispatched enforcement leg the build without the epoch fix '
+              '(reviewer option 1: rebase the window onto 0.2.1).');
+      expect(
+          File('.dmtools/packs/token_burn_defender-0.1.12-tbf.1.zip')
+              .existsSync(),
+          isFalse,
+          reason: 'the branch-build zip must not linger as a third stale '
+              'token_burn_defender vendoring alongside main\'s 0.2.0/0.2.1');
+    });
   });
 
   group('kicker workflow (token-burn-kicker.yml)', () {
