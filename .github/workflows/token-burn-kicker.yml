@@ -93,7 +93,7 @@ jobs:
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run token-burn defender pack (test window: enforcing)
+      - name: Run token-burn defender pack (dryRun, observe-only)
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_GITHUB_TOKEN: ${{ secrets.SOURCE_GITHUB_TOKEN }}
@@ -106,7 +106,7 @@ jobs:
           # flag is the last layer before defaults.
           dmtools run .dmtools/runners/fa-token-burn.json \
             --metadata "{\"contextId\":\"$CONTEXT_ID\"}" \
-            --customParams "{\"tokenBurnDefender\":{\"dryRun\":false}}"
+            --customParams "{\"tokenBurnDefender\":{\"dryRun\":true}}"
 
       - name: Surface the verdict in the run summary
         if: always()

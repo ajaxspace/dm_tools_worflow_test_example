@@ -8,7 +8,7 @@
     },
     "customParams": {
       "tokenBurnDefender": {
-        "dryRun": false
+        "dryRun": true
       }
     }
   }
