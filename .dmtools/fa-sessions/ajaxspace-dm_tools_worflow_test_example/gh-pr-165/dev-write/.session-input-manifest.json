@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T18:57:34.247Z",
+  "ticketKey": "pr-165",
+  "headSha": "994a1cbeaa3346bd7a141bcbf57cceb94bb972b8",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:6ff6935391b8ce7e",
+      "size": 12301
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:05aebb482c0cc871",
+      "size": 15803
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:c96edea413bf0344",
+      "size": 2518
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:4ab3e6566aac0198",
+      "size": 1831
+    },
+    "request.md": {
+      "hash": "fnv1a64:374495af08ded336",
+      "size": 1469
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:fabec57db2ea396f",
+      "size": 714
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:ae0925d0c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:9ba59696877fcdd5",
+      "size": 1538
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:374495af08ded336",
+      "size": 1469
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH87BkqAM",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": ".dmtools/runners/fa-token-burn.json:3",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: The merge now rolls the runner pin back — main already ships pack 0.2.1 (PR #173 merged while this PR was open)**\n\nWhen this PR opened, the pin hunk `0.1.3 → 0.1.12-tbf.1` was an *upgrade* to the only build containing the pr-anchor fix, and the verification window existed precisely because the fix was not yet released. That premise is gone: **PR #173** (\"defender pack 0.2.1 — epoch probe shape tolerance\") merged into main mid-review and re-pinned this same runner to `token_burn_defender-0.2.1.zip`. The current diff therefore reads as a **downgrade**:\n\n```diff\n-  \"path\": \".dmtools/packs/token_burn_defender-0.2.1.zip\"        # main (via #173)\n+  \"path\": \".dmtools/packs/token_burn_defender-0.1.12-tbf.1.zip\" # this PR\n```\n\nVerified in this review: 0.2.1's manifest pins `sourceCommit 7cbf1841`, and its `js/common/tokenBurnReaction.js` already contains the exact anchor-heal logic this window exists to verify (`anchorHealed` / `ensureAnchor` / `anchorAlreadyLabeled`) **plus** the epoch probe shape tolerance fix on top. Merging as-is would hand main's runner — and any post-merge dispatched enforcement leg — the older branch build without the epoch fix, and re-vendor a third stale `token_burn_defender` zip alongside 0.2.0/0.2.1.\n\nThe round-1 rework (trigger gate + contract test) is orthogonal to the pin and remains correct either way — this thread is only about the pin. Resolve the conflict explicitly before merge, one of:\n\n1. **Rebase the window onto 0.2.1** — drop the pin hunk (keep main's `0.2.1.zip` pin); the trigger gate and the contract test are exactly what main needs on top of 0.2.x.\n2. **Close this PR as superseded by #173** and run the remaining matrix legs (V1/V2/Heal/Idempotency) dispatched against 0.2.1.\n3. If the owner still wants the branch-build matrix first: keep the pin only while the dispatched legs run on this branch ref, but the PR must **not merge while it downgrades the pin** — make the pin update (or hunk removal) the final merge step and state it in the PR description, which still claims `0.1.3 → 0.1.12-tbf.1` and does not mention #173 at all."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:296e5c41",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: The enforcing window does not close at merge — `dryRun:false` rides into main's scheduled path**\n\nThis PR flips `dryRun` to `false` in all three layers (`.dmtools/config.js:37`, `.dmtools/runners/fa-token-burn.json:11`, kicker flag `token-burn-kicker.yml:109`). Scheduled workflows always run on the default branch: the moment this PR merges, the `*/30 * * * *` cron on main enforces — real issue creation, anchor stamping, comments — with no expiry, no guard, and no commit in this diff restoring `dryRun:true`. That contradicts the PR's own Safety claim (\"scheduled ticks from main stay dry — flip lives on this branch\"), which is true only while the PR is open, and the workflow's standing contract (header: \"Any real issue creation from this workflow is a bug\").\n\nThe matrix legs do not need the merge — they run via `workflow_dispatch` on this branch ref (dispatch at non-main refs is exactly the mechanism f07e629 repaired). So make the window close at merge:\n\n- **Preferred**: add a final commit to this PR restoring `dryRun:true` in all three layers, so the merge lands the restored state and the window lives entirely on the branch — matching this config's own protocol (\"Restore to true after the verification window closes\") and the owner's matrix plan (\"verification, then restore dryRun=true\").\n- **Alternative**: gate enforcement on the trigger — keep the enforcing flag only when `github.event_name == 'workflow_dispatch'` — so scheduled ticks can never enforce regardless of the flag; then the flip can stay.\n\nAs written, an eager merge arms indefinite scheduled enforcement before the verification matrix (V1/V2/Heal/Idempotency) is even complete."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:154ac0d4",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: The enforcing flip makes this workflow's own safety documentation false**\n\nThe renamed step (line 96) declares the enforcing window, but three dry-run doc claims in the same file are now false for the whole window:\n\n- Header (lines 1–11): still titled \"dry-run kicker\", still asserts \"dryRun=true is set in THREE independent layers\" and \"Any real issue creation from this workflow is a bug\" — while dispatch legs are expected to file.\n- Lines 104–106: \"Belt and suspenders: dryRun is also true in the pack entry AND the runner json; config.js re-pins it\" — both repo-side layers are `false` now.\n- Line 116: run-summary title still says `token_burn_defender result (dry run)`.\n\nDuring the window, a responder following the header would misdiagnose an expected filing as a bug and may abort the test. Update the three spots for the window (they re-align when the restore lands)."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:3afb4761",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "# Reply — thread `PRRT_kwDOVf1xH87BEIlf` (`.dmtools/config.js:37`, ⚠️ IMPORTANT)\n\nFixed in commit `4a515ea` on `feat/token-burn-tbf-0.1.12` (workstate item WS-1).\n\n## What was chosen and why\n\nWe implemented your **Alternative** — gate enforcement on the trigger — but at the layer that\nactually decides the outcome, which repo history pins to `config.js`, not the CLI flag:\n\n- **Precedence evidence** (same history you cited for the stop-proof): the 0.0.3 enforcing\n  one-shot (`cfc7bac` → `fe0effd`) **filed #160** via scheduled tick `46804531484` with the\n  kicker's `--customParams` flag `true` AND the runner json `dryRun:true` — only\n  `config.js` was `false`. So the `jobParamPatches` patch beats both the runner json and the\n  CLI flag. Gating only the flag (your alternative as literally worded) would have left\n  scheduled ticks enforceable via `config.js:37`.\n\n## The change (all three layers now agree in every scenario — precedence-proof by construction)\n\n1. **`.dmtools/config.js`** — the decisive layer is trigger-gated:\n   ```js\n   dryRun: typeof process !== 'undefined' && process.env &&\n           process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' ? false : true,\n   ```\n   `schedule`, any other event (`push` boundary tested), and any context without a GitHub\n   event (local eval, foreign CI) always resolve **dry**. Only `workflow_dispatch` — the\n   dispatched verification matrix legs — opens the gate.\n2. **`.dmtools/runners/fa-token-burn.json`** — restored to `dryRun:true` (safety default; the\n   one-shot proved it cannot block the gate when the decisive layer is `false`).\n3. **`.github/workflows/token-burn-kicker.yml`** — the `--customParams` flag is computed from\n   the same `$GITHUB_EVENT_NAME` with the same constant: `DRYRUN=false` only on\n   `workflow_dispatch`, `true` otherwise (never a hardcoded `false`).\n\n## Why not the preferred restore\n\nRestoring `dryRun:true` in all three layers **now** would have killed the dispatched\nverification matrix (V1/V2/Heal/Idempotency) this PR exists for — a `workflow_dispatch` run\nreads the committed files and this workflow declares no inputs to override them. With the\ntrigger gate, the window stays available for the owner's matrix **before or after merge**\n(the dispatched legs are exactly the mechanism you named, f07e629), while the `*/30` cron on\nmain **can never arm** — the window closes at merge for the scheduled path, and a dispatched\nrun on main post-merge is owner-initiated by definition (your alternative explicitly keeps\n`workflow_dispatch` enforcing).\n\n## Verification (TDD)\n\n- New contract regression `test/token_burn_kicker_contract_test.dart` — 8 legs:\n  `config.js` evaluated under node for **no-event / `schedule` / `push` → dry** and\n  **`workflow_dispatch` → enforcing** (this is the exact reported failure mode: on the\n  pre-fix tree the no-event leg resolved `false` and failed RED); runner json default `true`;\n  flag gate structure (no hardcoded `false`/`true`); docs no longer claim an unconditional\n  dry run.\n- Full suite: **228/228 passed** (`dart test --exclude-tags chaos`)."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:c613336a",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "# Reply — thread `PRRT_kwDOVf1xH87BEIoA` (`.github/workflows/token-burn-kicker.yml:96`, 💡 SUGGESTION)\n\nFixed in commit `4a515ea` on `feat/token-burn-tbf-0.1.12` (workstate item WS-2, same commit as\nthe trigger gate WS-1). All three flagged spots now describe the **trigger-gated** reality:\n\n1. **Header (lines 1–14)** — retitled from \"dry-run kicker\" to \"kicker\"; the SAFETY paragraph\n   now states: scheduled ticks are ALWAYS dry (`dryRun=true` in the pack entry, the runner\n   json, AND the computed `--customParams` flag, plus the `config.js` jobParamPatches patch\n   which carries the same event gate); enforcement opens ONLY for\n   `github.event_name == 'workflow_dispatch'`; \"Any real issue creation from a **SCHEDULED**\n   tick of this workflow is a bug; dispatched legs file by design during the test window\" —\n   so a responder can no longer misdiagnose an expected dispatch filing as a bug.\n2. **Belt-and-suspenders comment (run step)** — rewritten to the true layer state: pack entry\n   `true`, runner json `true` (restored by WS-1), CLI flag computed from the trigger, and the\n   decisive layer (`config.js` — proven by the 0.0.3 one-shot filing #160 with flag and json\n   both `true`) carries the same gate. The old false claim (\"the CLI flag is the last layer\n   before defaults\") is gone.\n3. **Run-summary title (line ~121)** — `token_burn_defender result (dry run)` →\n   `token_burn_defender result` (no dry-run claim; the verdict JSON itself carries the\n   per-run `dryRun` state).\n\nThe docs re-align automatically for scheduled ticks because the gate now makes scheduled runs\ndry in every layer — the header's \"scheduled ticks are ALWAYS dry\" stays true after merge,\nnot just while the window is open.\n\nRegression coverage: the docs contract is pinned in `test/token_burn_kicker_contract_test.dart`\n(header must state the trigger gate; the stale `(dry run)` summary title must be absent;\nthe flag must interpolate `DRYRUN`, never a hardcoded value). Full suite: **228/228 passed**."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-09:3a3b8622",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-09",
+      "updatedAt": "2026-12-09",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: The merge now rolls the runner pin back — main already ships pack 0.2.1 (PR #173 merged while this PR was open)**\n\nWhen this PR opened, the pin hunk `0.1.3 → 0.1.12-tbf.1` was an *upgrade* to the only build containing the pr-anchor fix, and the verification window existed precisely because the fix was not yet released. That premise is gone: **PR #173** (\"defender pack 0.2.1 — epoch probe shape tolerance\") merged into main mid-review and re-pinned this same runner to `token_burn_defender-0.2.1.zip`. The current diff therefore reads as a **downgrade**:\n\n```diff\n-  \"path\": \".dmtools/packs/token_burn_defender-0.2.1.zip\"        # main (via #173)\n+  \"path\": \".dmtools/packs/token_burn_defender-0.1.12-tbf.1.zip\" # this PR\n```\n\nVerified in this review: 0.2.1's manifest pins `sourceCommit 7cbf1841`, and its `js/common/tokenBurnReaction.js` already contains the exact anchor-heal logic this window exists to verify (`anchorHealed` / `ensureAnchor` / `anchorAlreadyLabeled`) **plus** the epoch probe shape tolerance fix on top. Merging as-is would hand main's runner — and any post-merge dispatched enforcement leg — the older branch build without the epoch fix, and re-vendor a third stale `token_burn_defender` zip alongside 0.2.0/0.2.1.\n\nThe round-1 rework (trigger gate + contract test) is orthogonal to the pin and remains correct either way — this thread is only about the pin. Resolve the conflict explicitly before merge, one of:\n\n1. **Rebase the window onto 0.2.1** — drop the pin hunk (keep main's `0.2.1.zip` pin); the trigger gate and the contract test are exactly what main needs on top of 0.2.x.\n2. **Close this PR as superseded by #173** and run the remaining matrix legs (V1/V2/Heal/Idempotency) dispatched against 0.2.1.\n3. If the owner still wants the branch-build matrix first: keep the pin only while the dispatched legs run on this branch ref, but the PR must **not merge while it downgrades the pin** — make the pin update (or hunk removal) the final merge step and state it in the PR description, which still claims `0.1.3 → 0.1.12-tbf.1` and does not mention #173 at all."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:68629394",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: The enforcing window is wired correctly — pack `0.1.12-tbf.1` verified (sha256 matches the `.sha256` sidecar, manifest pins `sourceCommit 3ff013af`, anchor-heal logic present in the bundle, workflow YAML/JSON valid at HEAD) — but `dryRun:false` rides the merge into main's 30-minute cron with no restore commit or guard, so the merge arms scheduled enforcement instead of closing the window.\n\n**Key Issues**:\n1. ⚠️ `.dmtools/config.js:37` — `dryRun:false` in all three layers merges into main's scheduled path; the window-closing protocol (\"restore to true after the verification window closes\") has no mechanism at merge time.\n2. 💡 `.github/workflows/token-burn-kicker.yml:96` — the flip leaves the file's own dry-run safety docs false (header lines 1–11, \"belt and suspenders\" comment 104–106, summary title line 116).\n\n**Digest** (unchanged code, not threads):\n- `.dmtools/packs/README.md` — vendor-provenance table has no row for `token_burn_defender-0.1.12-tbf.1` (nor for the already-vendored 0.1.3) although every vendored pack gets one; the table stops at 0.0.5.\n\n**Next Steps**:\n1. Add the window-closing commit to this PR: restore `dryRun:true` in config.js + runner json + kicker flag (or gate enforcement on `github.event_name == 'workflow_dispatch'`), then merge.\n2. Refresh the workflow's dry-run safety docs for the window (header, belt-and-suspenders comment, summary title).\n3. Add the `0.1.12-tbf.1` provenance row to `.dmtools/packs/README.md`."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:6314c0df",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ silent-update failure — attempt 1 at 2026-12-08T19:48:09.609Z"
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-09:ca3b9366",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-09",
+      "updatedAt": "2026-12-09",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES (re-review round 2)\n\n**Summary**: Both round-1 findings are verified fixed in `4a515ea` — the trigger gate resolves `dryRun` from `GITHUB_EVENT_NAME` in the decisive `config.js` layer (node-evaluated in this review: schedule / push / no-event → dry, `workflow_dispatch` → enforcing), the workflow safety docs now match reality, and the new contract test passes 8/8 locally. One new important issue: **PR #173 shipped pack 0.2.1 (same anchor fix + epoch probe tolerance) to main while this PR was open**, so the PR's runner-pin hunk is now a downgrade of main's defender.\n\n**Key Issues**:\n1. ⚠️ `.dmtools/runners/fa-token-burn.json:3` — the pin hunk rolls main's runner back from `token_burn_defender-0.2.1.zip` (shipped by #173, contains the anchor-heal fix) to the branch build `0.1.12-tbf.1`. Rebase the window onto 0.2.1, close as superseded, or update the pin before merge — do not merge the downgrade.\n\n**Digest** (not threads):\n- `.dmtools/packs/README.md` — provenance table still has no row for `0.1.12-tbf.1` (this PR) nor for 0.1.3 / 0.2.0 / 0.2.1 (main); it stops at 0.0.5.\n- `.github/workflows/token-burn-kicker.yml:12` — header says the matrix legs \"run dispatched on the branch ref\"; post-merge they dispatch on main (the trigger gate keeps scheduled ticks dry either way) — wording only.\n\n**Next Steps**:\n1. Resolve the pin conflict with #173 (rebase onto 0.2.1 / supersede / pin update before merge).\n2. Keep the trigger gate + contract test — verified correct (8/8).\n3. Add the missing pack provenance rows to `.dmtools/packs/README.md`."
+    }
+  ]
+}
