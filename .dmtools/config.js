@@ -28,9 +28,23 @@ module.exports = {
           // Dry-run default restored after the enforcing one-shot proved
           // filing (issue #160 for gh-154, tick 46804531484, filed=1) and
           // the stop-proof (agent:skip gate bypass, run 46805181320).
-          // Flip to false only by explicit owner decision (together with
-          // observeOnly P4a/P5/P6 below).
-          dryRun: true,
+          // TRIGGER GATE (PR #165 rework — makes the enforcing window close
+          // at merge): enforcement is possible ONLY on workflow_dispatch
+          // runs (the owner's polygon-verification order, "проверяем оба
+          // варианта" 2026-12-08, matrix legs V1/V2/Heal are dispatched on
+          // the branch ref). Scheduled ticks — and any context without a
+          // GitHub event (local eval, foreign CI) — always resolve dry, so
+          // the merged main cron can never arm. This patch is the DECISIVE
+          // layer: the 0.0.3 one-shot filed #160 with the CLI flag true AND
+          // the runner json true, so a gate on the flag alone cannot protect
+          // the cron. The kicker's --customParams flag carries the same
+          // gate (token-burn-kicker.yml).
+          dryRun:
+              typeof process !== 'undefined' &&
+                      process.env &&
+                      process.env.GITHUB_EVENT_NAME === 'workflow_dispatch'
+                  ? false
+                  : true,
           // Observe-only predicates: findings land in the verdict + run
           // summary but no issue is created for them. P4a (empty-source
           // rows) stays observe-only until the factory-data contract is
