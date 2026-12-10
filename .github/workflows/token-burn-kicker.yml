@@ -1,15 +1,20 @@
-# Token Burn Defender — dry-run kicker (polygon phase of the token-burn
+# Token Burn Defender — kicker (polygon phase of the token-burn
 # defender spec, .agent-reports/2026-12-01-token-burn-defender/spec-polygon.md).
 # Skeleton copied from ci-heal.yml: same cadence, same kit-install, same
 # label/machineAuthor idioms; the probe+reaction is INSIDE the pack
 # (token_burn_defender-0.0.1.zip via runners/fa-token-burn.json) — a JSRunner
 # with NO AI CLI, so this workflow costs zero agent tokens per tick.
 #
-# SAFETY (first ticks): dryRun=true is set in THREE independent layers — the
-# pack entry's customParams, the runner json, AND the --customParams flag
-# below — plus the .dmtools/config.js jobParamPatches patch re-pins dryRun
-# and observeOnly {P4a,P5,P6}. Observe-only predicates never file; dryRun
-# never files at all. Any real issue creation from this workflow is a bug.
+# SAFETY (trigger-gated enforcement): scheduled ticks are ALWAYS dry —
+# dryRun=true in the pack entry, the runner json, AND the --customParams
+# flag below (computed from the trigger), plus the .dmtools/config.js
+# jobParamPatches patch re-pins dryRun + observeOnly {P4a,P5,P6} and
+# carries the same event gate. Enforcement opens ONLY for
+# github.event_name == 'workflow_dispatch' — the verification matrix legs
+# run dispatched on the branch ref, so the window cannot ride a merge into
+# the */30 cron on main. Any real issue creation from a SCHEDULED tick of
+# this workflow is a bug; dispatched legs file by design during the test
+# window (see test/token_burn_kicker_contract_test.dart).
 name: 'Token Burn Defender'
 
 on:
@@ -93,7 +98,7 @@ jobs:
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run token-burn defender pack (dryRun, observe-only)
+      - name: 'Run token-burn defender pack (enforcing on workflow_dispatch only)'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_GITHUB_TOKEN: ${{ secrets.SOURCE_GITHUB_TOKEN }}
@@ -101,19 +106,28 @@ jobs:
         run: |
           set -euo pipefail
           CONTEXT_ID="token-burn-${{ github.run_id }}"
-          # Belt and suspenders: dryRun is also true in the pack entry AND the
-          # runner json; config.js re-pins it + observeOnly P4a/P5/P6. The CLI
-          # flag is the last layer before defaults.
+          # Belt and suspenders, trigger-gated: the pack entry ships
+          # dryRun=true, the runner json stays true, and the CLI flag below
+          # is computed from the trigger. The DECISIVE layer is the
+          # config.js jobParamPatches patch — the 0.0.3 enforcing one-shot
+          # filed #160 (tick 46804531484) with this flag AND the runner json
+          # both true, proving config.js wins over both — and it carries the
+          # same event gate. No layer can enforce a scheduled tick.
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            DRYRUN=false
+          else
+            DRYRUN=true
+          fi
           dmtools run .dmtools/runners/fa-token-burn.json \
             --metadata "{\"contextId\":\"$CONTEXT_ID\"}" \
-            --customParams "{\"tokenBurnDefender\":{\"dryRun\":true}}"
+            --customParams "{\"tokenBurnDefender\":{\"dryRun\":$DRYRUN}}"
 
       - name: Surface the verdict in the run summary
         if: always()
         run: |
           {
             if [ -f outputs/token_burn_defender_result.json ]; then
-              echo '### token_burn_defender result (dry run)'
+              echo '### token_burn_defender result'
               echo '```json'
               cat outputs/token_burn_defender_result.json
               echo '```'
