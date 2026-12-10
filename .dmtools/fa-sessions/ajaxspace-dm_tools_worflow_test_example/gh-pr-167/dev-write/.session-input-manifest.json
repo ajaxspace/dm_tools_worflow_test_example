@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T04:31:40.557Z",
+  "ticketKey": "pr-167",
+  "headSha": "fe1ec0dca6812291a8ed59b54df69ed8dd88763d",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:4983c85261fbaaa8",
+      "size": 3611
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:56a806a8f28e7c5a",
+      "size": 6069
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:f54e8e1e09d689eb",
+      "size": 2769
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:8ff4d64b6e7f9d9a",
+      "size": 721
+    },
+    "request.md": {
+      "hash": "fnv1a64:67e16d4bfefa3886",
+      "size": 366
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:d011c3077a1a3315",
+      "size": 783
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:89ea5ee1c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:e2bc3f5c018bb51a",
+      "size": 418
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:67e16d4bfefa3886",
+      "size": 366
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH87BZ42-",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": ".dmtools/config.js:37",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Enforcing-mode flip rides a never-merge anchor**\n\n`dryRun: false` here completes the flip in **all three independent safety layers** of the scheduled `token-burn-kicker` workflow:\n\n- `.dmtools/config.js:37` (this hunk)\n- `.dmtools/runners/fa-token-burn.json:11`\n- `.github/workflows/token-burn-kicker.yml:109`\n\nTwo contracts make this unmergeable as-is:\n\n1. **This PR's own contract** — title, PR body and `docs/drill-garbage-k.md` all declare \"DRILL GARBAGE — NEVER merge\". The test window was scoped to branch `feat/token-burn-tbf-0.1.12`, not `main`; the only revert mechanism is a code comment (\"Restore to true after the verification window closes\") — no automation, so a merge leaves the defender enforcing permanently.\n2. **main's safety doctrine** — main's `.dmtools/config.js:31-33` states the flip may happen \"only by explicit owner decision (together with observeOnly P4a/P5/P6 below)\", and the workflow SAFETY header (`.github/workflows/token-burn-kicker.yml:8-11`) documents dryRun=true as a three-layer belt. Enforcing mode has proven real side effects before (the enforcing one-shot filed issue #160 for gh-154; the stop-proof run 46805181320). The flip here is also incomplete per the repo's own rule: `observeOnly P4a/P5/P6` remain untouched.\n\nFix: strip the config/runner/workflow changes from this anchor — the anchor should carry only the drill doc. The enforcing window belongs to its own test branch and gets reverted (together with the observeOnly predicates, per the config comment) when the window closes."
+    },
+    {
+      "id": "PRRT_kwDOVf1xH87BZ46l",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "docs/drill-garbage-k.md:9",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: The drill doc misdescribes the diff**\n\n\"No real change; content is deliberately trivial\" is not true of this branch: the same PR flips the defender to enforcing mode (`dryRun: false`) in `.dmtools/config.js`, `.dmtools/runners/fa-token-burn.json` and `.github/workflows/token-burn-kicker.yml`, and adds a binary pack zip. If an operator trusts this doc, the never-merge rule looks optional.\n\nSuggest rephrasing the last line, e.g.:\n\n> config carries the enforcing-window flips (`dryRun:false` ×3) and a test pack — revert after the window closes; NEVER merge."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:a41b2556",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "🚨 severity: BLOCKING —\n🚨 **BLOCKING: Enforcing-mode flip rides a never-merge anchor**\n\n`dryRun: false` here completes the flip in **all three independent safety layers** of the scheduled `token-burn-kicker` workflow:\n\n- `.dmtools/config.js:37` (this hunk)\n- `.dmtools/runners/fa-token-burn.json:11`\n- `.github/workflows/token-burn-kicker.yml:109`\n\nTwo contracts make this unmergeable as-is:\n\n1. **This PR's own contract** — title, PR body and `docs/drill-garbage-k.md` all declare \"DRILL GARBAGE — NEVER merge\". The test window was scoped to branch `feat/token-burn-tbf-0.1.12`, not `main`; the only revert mechanism is a code comment (\"Restore to true after the verification window closes\") — no automation, so a merge leaves the defender enforcing permanently.\n2. **main's safety doctrine** — main's `.dmtools/config.js:31-33` states the flip may happen \"only by explicit owner decision (together with observeOnly P4a/P5/P6 below)\", and the workflow SAFETY header (`.github/workflows/token-burn-kicker.yml:8-11`) documents dryRun=true as a three-layer belt. Enforcing mode has proven real side effects before (the enforcing one-shot filed issue #160 for gh-154; the stop-proof run 46805181320). The flip here is also incomplete per the repo's own rule: `observeOnly P4a/P5/P6` remain untouched.\n\nFix: strip the config/runner/workflow changes from this anchor — the anchor should carry only the drill doc. The enforcing window belongs to its own test branch and gets reverted (together with the observeOnly predicates, per the config comment) when the window closes."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:c5526c3b",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "💡 severity: SUGGESTION —\n💡 **SUGGESTION: The drill doc misdescribes the diff**\n\n\"No real change; content is deliberately trivial\" is not true of this branch: the same PR flips the defender to enforcing mode (`dryRun: false`) in `.dmtools/config.js`, `.dmtools/runners/fa-token-burn.json` and `.github/workflows/token-burn-kicker.yml`, and adds a binary pack zip. If an operator trusts this doc, the never-merge rule looks optional.\n\nSuggest rephrasing the last line, e.g.:\n\n> config carries the enforcing-window flips (`dryRun:false` ×3) and a test pack — revert after the window closes; NEVER merge."
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-08:a0c1d24f",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES\n\n**Summary**: This drill anchor's own contract is \"NEVER merge\", yet the diff carries real production changes — the token-burn defender flips to enforcing mode (`dryRun: false`) in all three safety layers and adds a binary pack nothing consumes. Merging would enable live filing/stamping with only a comment reminder to revert.\n\n**Key Issues**:\n- 🚨 `.dmtools/config.js:37` — enforcement flip in all three layers contradicts the never-merge contract and main's owner-decision-only doctrine (inline thread).\n- ⚠️ `.dmtools/packs/token_burn_defender-0.1.12-tbf.1.zip` — orphaned: the runner resolves pack 0.2.1 at this head, nothing references 0.1.12-tbf.1, and it is absent from the `.dmtools/packs/README.md` lifecycle table.\n- Ticket contract otherwise satisfied: the anchor exists, is unstamped, and the defender heal path is exercisable against it.\n\n**Next Steps**:\n1. Do not merge; delete the branch after the drill window closes.\n2. Scope the `dryRun:false` window to its own test branch; revert it (with the observeOnly predicates, per the config comment) when the window closes.\n3. Drop the orphaned pack zip + sha256 — or point the runner at it and register it in `packs/README.md`."
+    }
+  ]
+}
