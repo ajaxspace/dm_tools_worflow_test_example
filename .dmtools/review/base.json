@@ -1,0 +1,5 @@
+{
+  "name": "base",
+  "rounds": ["hunks"],
+  "triggerPaths": ["test/**"]
+}
