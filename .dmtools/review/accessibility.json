@@ -1,0 +1,13 @@
+{
+  "name": "accessibility",
+  "lens": ".dmtools/review/accessibility.lens.md",
+  "roleLine": "Specialized Code Reviewer — accessibility",
+  "mayRaise": ["BLOCKING", "IMPORTANT", "SUGGESTION", "NIT"],
+  "filterWeight": "normal",
+  "isFiltered": true,
+  "rounds": ["first", "hunks"],
+  "triggerPaths": [],
+  "options": {},
+  "model": null,
+  "isEnabled": true
+}
