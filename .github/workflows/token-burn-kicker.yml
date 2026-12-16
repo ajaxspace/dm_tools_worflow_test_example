@@ -2,7 +2,9 @@
 # defender spec, .agent-reports/2026-12-01-token-burn-defender/spec-polygon.md).
 # Skeleton copied from ci-heal.yml: same cadence, same kit-install, same
 # label/machineAuthor idioms; the probe+reaction is INSIDE the pack
-# (token_burn_defender-0.0.1.zip via runners/fa-token-burn.json) — a JSRunner
+# (token_burn_defender-0.1.24.zip — vendored zip snapshot of the
+# IstiN/dmtools-agents release agents-rel-20261215-100458, commit-time copy —
+# via runners/fa-token-burn.json) — a JSRunner
 # with NO AI CLI, so this workflow costs zero agent tokens per tick.
 #
 # SAFETY (trigger-gated enforcement): scheduled ticks are ALWAYS dry —
@@ -84,15 +86,12 @@ jobs:
             export DMTOOLS_VERSION="$(gh release view --repo epam/dmtools-dart --json tagName --jq .tagName)"
             echo "dmtools CLI: latest resolved to ${DMTOOLS_VERSION}"
           fi
-          # FACTORY_ROOT: the agents repo's setup/ tree — install-fa-cli.sh
-          # dispatches setup/install.sh "fa:<ver>" through it at the end.
-          AG="$RUNNER_TEMP/dmtools-agents"
-          git init -q "$AG"
-          git -C "$AG" remote add origin https://github.com/IstiN/dmtools-agents
-          git -C "$AG" fetch -q --depth 1 origin main
-          git -C "$AG" sparse-checkout set setup
-          git -C "$AG" checkout -q FETCH_HEAD
-          export FACTORY_ROOT="$AG"
+          # FACTORY_ROOT: the vendored factory-agents/ tree at this repo's
+          # root (commit-time copy of IstiN/dmtools-agents
+          # @ agents-rel-20261215-100458) — install-fa-cli.sh dispatches
+          # setup/install.sh "fa:<ver>" through it. No dmtools-agents
+          # fetch: the tree ships in-repo.
+          export FACTORY_ROOT="${GITHUB_WORKSPACE}/factory-agents"
           bash "$KIT/scripts/install-dmtools-cli.sh"
           bash "$KIT/scripts/install-fa-cli.sh"
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"

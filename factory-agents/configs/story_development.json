@@ -1,0 +1,95 @@
+{
+  "name": "Teammate",
+  "params": {
+    "metadata": {
+      "contextId": "story_development",
+      "descriptionPath": "agents/docs/agents/story_development.md"
+    },
+    "cliCommands": [
+      "./agents/scripts/run-agent.sh"
+    ],
+    "outputType": "none",
+    "ticketContextDepth": 1,
+    "attachResponseAsFile": false,
+    "skipAIProcessing": true,
+    "alwaysPostComments": true,
+    "envVariables": {
+      "CLI_ALLOWED_COMMANDS": "find,ls,cat,mkdir,bash,run-agent.sh,gradlew"
+    },
+    "timerJSAction": "agents/js/timerAutoCommitAndSave.js",
+    "timerIntervalSeconds": 300,
+    "preJSAction": "agents/js/checkWipLabel.js",
+    "preCliJSAction": "agents/js/preCliDevelopmentSetup.js",
+    "postJSAction": "agents/js/developTicketAndCreatePR.js",
+    "customParams": {
+      "responseTarget": "scm",
+      "removeLabel": "sm_story_development_triggered",
+      "developmentMode": "adaptive",
+      "developmentModeConfig": {
+        "adaptive": {
+          "planThreshold": 3
+        }
+      },
+      "legResponseContract": {
+        "mode": "shadow",
+        "minBodyChars": 200
+      }
+    },
+    "inputJql": "key in (JD-82)",
+    "cliPrompts": [
+      "Senior Developer Engineer",
+      "./agents/instructions/common/agent_task_preamble.md",
+      "./agents/instructions/common/coding_guidelines.md",
+      "./agents/instructions/common/input_context_reading.md",
+      "./agents/instructions/common/input_completeness_preflight.md",
+      "./agents/instructions/story_development/general_guidelines.md",
+      "./agents/instructions/story_development/tdd_approach.md",
+      "./agents/instructions/common/tdd_test_directory.md",
+      "./agents/instructions/common/git_completion_guard.md",
+      "./agents/instructions/common/blocked_output_contract.md",
+      "./agents/instructions/story_development/output_rules.md",
+      "./agents/instructions/common/completion_post_check.md",
+      "./agents/instructions/story_development/formatting_rules.md",
+      "./agents/instructions/story_development/few_shots.md",
+      "./agents/instructions/common/dmtools_cli.md",
+      "./agents/instructions/common/session_ephemerality.md",
+      "./agents/prompts/bash_tools.md",
+      {
+        "id": "codegraph",
+        "prompt": "./agents/prompts/codegraph_tools.md",
+        "condition": "agents/js/conditions/isCodeGraphAvailable.js"
+      },
+      {
+        "id": "developmentModePlan",
+        "prompt": "./.dmtools/development-mode-plan-appendix.md",
+        "condition": "agents/js/conditions/isDevelopmentModePlan.js"
+      },
+      {
+        "id": "developmentModeAdaptive",
+        "prompt": "./.dmtools/development-mode-adaptive-appendix.md",
+        "condition": "agents/js/conditions/isDevelopmentModeAdaptive.js"
+      }
+    ],
+    "cliPromptsByTracker": {
+      "jira": [
+        {
+          "id": "responseFormatJiraWiki",
+          "prompt": "./agents/instructions/tracker/jira_comment_format.md",
+          "condition": "agents/js/conditions/isResponseToTracker.js"
+        },
+        {
+          "id": "responseFormatMarkdown",
+          "prompt": "./agents/instructions/common/markdown_output_format.md",
+          "condition": "agents/js/conditions/isResponseToScm.js"
+        },
+        "./agents/instructions/tracker/jira_context.md"
+      ],
+      "ado": [
+        "./agents/instructions/tracker/ado_comment_format.md"
+      ],
+      "github": [
+        "./agents/instructions/common/github_comment_format.md"
+      ]
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "name": "Teammate",
+  "params": {
+    "metadata": {
+      "contextId": "pr_review",
+      "descriptionPath": "agents/docs/agents/pr_review.md"
+    },
+    "cliCommands": [
+      "./agents/scripts/run-agent.sh"
+    ],
+    "outputType": "none",
+    "ticketContextDepth": 1,
+    "attachResponseAsFile": false,
+    "cleanupInputFolder": false,
+    "skipAIProcessing": true,
+    "alwaysPostComments": true,
+    "envVariables": {
+      "CLI_ALLOWED_COMMANDS": "find,ls,cat,mkdir,bash,run-agent.sh"
+    },
+    "preJSAction": "agents/js/checkWipLabel.js",
+    "preCliJSAction": "agents/js/preparePRForReview.js",
+    "postJSAction": "agents/js/postPRReviewComments.js",
+    "customParams": {
+      "responseTarget": "scm",
+      "removeLabel": "sm_story_review_triggered",
+      "checkOpenPR": true,
+      "moveOnStart": false
+    },
+    "outputSchemas": {
+      "pr_review.json": {
+        "type": "object",
+        "required": [
+          "recommendation",
+          "summary",
+          "generalComment",
+          "inlineComments",
+          "issueCounts"
+        ],
+        "properties": {
+          "recommendation": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REQUEST_CHANGES",
+              "BLOCK"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "generalComment": {
+            "type": "string"
+          },
+          "resolvedThreadIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inlineComments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "line",
+                "comment",
+                "severity"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "startLine": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "side": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "RIGHT",
+                    "LEFT",
+                    null
+                  ]
+                },
+                "comment": {
+                  "type": "string",
+                  "description": "Path to a markdown file under outputs/pr_review_comments/ containing the comment text \u2014 NOT the comment text itself. See instructions/pr_review/base/output_rules.md and generalist/few_shots.md."
+                },
+                "body": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "BLOCKING",
+                    "IMPORTANT",
+                    "SUGGESTION",
+                    "NIT"
+                  ],
+                  "description": "4-tier severity (gh-1351). Boundary: a NIT changes nothing behavioral and nothing documented; a SUGGESTION changes clarity of the documented/behavioral surface."
+                }
+              }
+            }
+          },
+          "issueCounts": {
+            "type": "object",
+            "required": [
+              "blocking",
+              "important",
+              "suggestion",
+              "nits"
+            ],
+            "properties": {
+              "blocking": {
+                "type": "integer"
+              },
+              "important": {
+                "type": "integer"
+              },
+              "suggestion": {
+                "type": "integer"
+              },
+              "nits": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputJql": "key = JD-107",
+    "cliPrompts": [
+      "Senior Code Reviewer",
+      "./agents/instructions/common/agent_task_preamble.md",
+      "./agents/instructions/common/review_coding_guidelines.md",
+      "./agents/instructions/pr_review/base/input_context.md",
+      "./agents/instructions/pr_review/base/output_rules.md",
+      "./agents/instructions/pr_review/base/registry_protocol.md",
+      "./agents/instructions/pr_review/base/formatting_rules.md",
+      "./agents/instructions/pr_review/base/few_shots_format.md",
+      "./agents/instructions/pr_review/generalist/lens.md",
+      "./agents/instructions/pr_review/generalist/few_shots.md",
+      "./agents/instructions/pr_review/base/review_verdict_rules.md",
+      "./agents/instructions/common/dmtools_cli.md",
+      "./agents/prompts/bash_tools.md",
+      {
+        "id": "codegraph",
+        "prompt": "./agents/prompts/codegraph_tools.md",
+        "condition": "agents/js/conditions/isCodeGraphAvailable.js"
+      }
+    ],
+    "cliPromptsByTracker": {
+      "jira": [
+        {
+          "id": "responseFormatJiraWiki",
+          "prompt": "./agents/instructions/tracker/jira_comment_format.md",
+          "condition": "agents/js/conditions/isResponseToTracker.js"
+        },
+        {
+          "id": "responseFormatMarkdown",
+          "prompt": "./agents/instructions/common/markdown_output_format.md",
+          "condition": "agents/js/conditions/isResponseToScm.js"
+        },
+        "./agents/instructions/tracker/jira_context.md"
+      ],
+      "ado": [
+        "./agents/instructions/tracker/ado_comment_format.md"
+      ],
+      "github": [
+        "./agents/instructions/common/github_comment_format.md"
+      ]
+    }
+  }
+}
