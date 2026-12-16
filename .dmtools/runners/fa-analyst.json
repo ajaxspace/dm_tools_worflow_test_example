@@ -1,6 +1,6 @@
 {
   "parent": {
-    "path": ".dmtools/packs/ci_analyst-0.0.7.zip"
+    "path": ".dmtools/packs/ci_analyst-0.1.27.zip"
   },
   "params": {
     "envVariables": {
