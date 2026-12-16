@@ -433,12 +433,12 @@ jobs:
             export DMTOOLS_VERSION="$(gh release view --repo epam/dmtools-dart --json tagName --jq .tagName)"
             echo "dmtools CLI: latest resolved to ${DMTOOLS_VERSION}"
           fi
-          # FACTORY_ROOT: the vendored factory-agents/ tree at this repo's
+          # FACTORY_ROOT: the vendored .dmtools/factory-agents/ tree at this repo's
           # root (commit-time copy of IstiN/dmtools-agents
           # @ agents-rel-20261215-100458) — install-fa-cli.sh dispatches
           # setup/install.sh "fa:<ver>" through it. No dmtools-agents
           # fetch: the tree ships in-repo.
-          export FACTORY_ROOT="${GITHUB_WORKSPACE}/factory-agents"
+          export FACTORY_ROOT="${GITHUB_WORKSPACE}/.dmtools/factory-agents"
           bash "$KIT/scripts/install-dmtools-cli.sh"
           bash "$KIT/scripts/install-fa-cli.sh"
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"

@@ -12,7 +12,7 @@ the repo keeps working even if that repository disappears entirely.
 | Source release | `agents-rel-20261215-100458` (published 2026-12-15T10:05Z) |
 | Snapshot content | 81 agent `<agent>-<version>.zip` + 81 `.zip.sha256` sidecars + `catalog.json` |
 | Vendored bytes | ~44 MB |
-| Machine setup | `factory-agents/` at the repo root (see below) |
+| Machine setup | `.dmtools/factory-agents/` (see below — never at the repo root, gh-178) |
 | Snapshot provenance knob | repo variable `vars.AGENTS_VERSION = agents-rel-20261215-100458` (documents the source; also pins the factory-sm lane) |
 
 ## What consumes these packs
@@ -31,9 +31,9 @@ the resolver reads the embedded `manifest.json`, unpacks, and enforces the
 per-file sha256 + mode inventory — **no network, no registry, no
 `DMTOOLS_PACK_REGISTRY`** anywhere in this repo's workflows.
 
-## The factory-agents/ tree (workflow glue, also vendored)
+## The .dmtools/factory-agents/ tree (workflow glue, also vendored)
 
-`factory-agents/` at the repo root is the commit-time copy of the
+`.dmtools/factory-agents/` is the commit-time copy of the
 `factory-setup-20261215100455.zip` release asset (built by upstream
 `ci/release_packs.mjs` from the same tag commit):
 
@@ -49,15 +49,24 @@ per-file sha256 + mode inventory — **no network, no registry, no
   `ticketKeyShapes.js` (required by `report-leg-failure.sh`)
 - `SHA256SUMS` — integrity inventory of everything above
 
-The dmtools-agentic-workflows glue detects this tree: its
-`fetch-factory-setup.sh` compat branch logs
+The dmtools-agentic-workflows glue would detect this tree if it sat at the
+repo ROOT: its `fetch-factory-setup.sh` compat branch logs
 `→ compat: factory-agents/ tree is mounted — it wins (FACTORY_ROOT=tree)`
 and exports `FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents` **instead of
-downloading anything from IstiN/dmtools-agents**. The polygon-owned
-workflows (ci-heal, token-burn-kicker) also set `FACTORY_ROOT` to this tree
-directly. Only two runtime fetches remain, from different repositories:
-the factory kit itself (IstiN/dmtools-agentic-workflows) and the dmtools
-CLI (epam/dmtools-dart releases).
+downloading anything from IstiN/dmtools-agents** — and exits WITHOUT
+populating `${RUNNER_TEMP}/factory-setup/`. Every ai-teammate leg step that
+invokes a script under that literal RUNNER_TEMP path
+(`restore-fa-session.sh`, `persist-fa-session.sh`, `persist-fa-memory.sh`,
+`close-rework-cycle.sh`, `collect-fa-crash-log.sh`, `fa-trace-watchdog.sh`,
+`publish-token-usage.sh`) then dies with "No such file or directory" —
+the deterministic pr-176 red that filed gh-178 (runs 49860580437,
+49811854508). The tree therefore lives under `.dmtools/factory-agents/`,
+where the compat check never looks: the factory's zip-download path keeps
+materializing `${RUNNER_TEMP}/factory-setup/` for the ai-teammate legs, and
+the polygon-owned workflows (ci-heal, token-burn-kicker) point
+`FACTORY_ROOT` at `.dmtools/factory-agents/` directly — the two remaining
+runtime fetches are unchanged (factory kit: IstiN/dmtools-agentic-workflows;
+dmtools CLI: epam/dmtools-dart releases).
 
 ## Bumping the snapshot
 
@@ -69,8 +78,9 @@ CLI (epam/dmtools-dart releases).
    `pr_rework-0.1.386.*` until the therapy experiment closes.
 4. Update `catalog.json` with the new release's copy.
 5. Bump `parent.path` in the affected `.dmtools/runners/fa-*.json`.
-6. Refresh `factory-agents/` from the SAME tag: download that release's
-   `factory-setup-*.zip` and extract it over `factory-agents/` (or
+6. Refresh `.dmtools/factory-agents/` from the SAME tag: download that
+   release's `factory-setup-*.zip` and extract it over
+   `.dmtools/factory-agents/` (or
    `git archive <tag> setup scripts` + the engine scripts/configs mapping —
    the zip is the assembled form and is what the compat path would fetch).
 7. Update `vars.AGENTS_VERSION` to the new tag (repo settings) so the
@@ -86,7 +96,7 @@ Every zip carries its committed sidecar, exactly as shipped upstream:
 
 The factory-agents tree is inventoried by its own `SHA256SUMS`:
 
-    (cd factory-agents && sha256sum -c SHA256SUMS)
+    (cd .dmtools/factory-agents && sha256sum -c SHA256SUMS)
 
 ## Rollback
 
