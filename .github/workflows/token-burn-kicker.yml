@@ -2,8 +2,8 @@
 # defender spec, .agent-reports/2026-12-01-token-burn-defender/spec-polygon.md).
 # Skeleton copied from ci-heal.yml: same cadence, same kit-install, same
 # label/machineAuthor idioms; the probe+reaction is INSIDE the pack
-# (token_burn_defender-0.1.24.zip — vendored zip snapshot of the
-# IstiN/dmtools-agents release agents-rel-20261215-100458, commit-time copy —
+# (token_burn_defender-0.2.1.zip — released defender line kept atop the
+# vendored zip snapshot of IstiN/dmtools-agents agents-rel-20261215-100458 —
 # via runners/fa-token-burn.json) — a JSRunner
 # with NO AI CLI, so this workflow costs zero agent tokens per tick.
 #
