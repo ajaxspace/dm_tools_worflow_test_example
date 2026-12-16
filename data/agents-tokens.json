@@ -252,6 +252,18 @@
       "source": "reported",
       "model": "glm-5.3-flash",
       "runId": "49926949607"
+    },
+    {
+      "leg": "rework",
+      "at": "2026-12-16T23:37:51Z",
+      "prompt": 138655,
+      "completion": 7022,
+      "total": 145677,
+      "cacheRead": 1346944,
+      "requests": 23,
+      "source": "reported",
+      "model": "glm-5.3-flash",
+      "runId": "49932569405"
     }
   ],
   "pr-176": [
