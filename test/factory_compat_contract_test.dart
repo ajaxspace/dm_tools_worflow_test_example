@@ -68,9 +68,11 @@ void main() {
       expect(file.existsSync(), isTrue, reason: '$path should exist');
       expect(
         file.readAsStringSync(),
-        isNot(contains('GITHUB_WORKSPACE}/$tripWireSubdir')),
+        isNot(contains(
+            RegExp(r'\$\{?GITHUB_WORKSPACE\}?/' + tripWireSubdir))),
         reason: '$path must not export FACTORY_ROOT pointing at the '
-            'workspace-root $tripWireSubdir/ tree — that path is the '
+            'workspace-root $tripWireSubdir/ tree (braced or un-braced '
+            'GITHUB_WORKSPACE spelling) — that path is the '
             'factory compat trip-wire (gh-178). Point it at '
             '.dmtools/$tripWireSubdir/ instead.',
       );
