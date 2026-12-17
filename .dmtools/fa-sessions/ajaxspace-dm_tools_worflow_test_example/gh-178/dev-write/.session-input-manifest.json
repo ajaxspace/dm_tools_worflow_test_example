@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-16T23:34:16.554Z",
+  "ticketKey": "gh-178",
+  "headSha": "7c2d601e33a8c6dd85553298664399bda454db10",
+  "baseBranch": "main",
+  "reviewDecision": "NONE",
+  "labels": [],
+  "files": {
+    "ci_failures.md": {
+      "hash": "fnv1a64:322b878d3c3c2465",
+      "size": 288
+    },
+    "pr_diff.txt": {
+      "hash": "fnv1a64:ffa6b24e89461ff7",
+      "size": 3595
+    },
+    "pr_discussions.md": {
+      "hash": "fnv1a64:c805b4ee3e86f7cf",
+      "size": 4079
+    },
+    "pr_discussions_raw.json": {
+      "hash": "fnv1a64:fe5a6ff082d0eecd",
+      "size": 1832
+    },
+    "pr_info.md": {
+      "hash": "fnv1a64:ffc0c92a787741a9",
+      "size": 2648
+    },
+    "request.md": {
+      "hash": "fnv1a64:4918ba14714da72c",
+      "size": 7315
+    },
+    "review_policy.md": {
+      "hash": "fnv1a64:756539705c91ddf9",
+      "size": 1729
+    },
+    "review_state.md": {
+      "hash": "fnv1a64:b9c91bbede35a94f",
+      "size": 718
+    },
+    "rework_base_head.txt": {
+      "hash": "fnv1a64:575a3e10c9f427bd",
+      "size": 40
+    },
+    "ticket.json": {
+      "hash": "fnv1a64:b02e2d37c9241663",
+      "size": 7525
+    },
+    "ticket.md": {
+      "hash": "fnv1a64:4918ba14714da72c",
+      "size": 7315
+    }
+  },
+  "comments": [
+    {
+      "id": "PRRT_kwDOVf1xH87FSdea",
+      "kind": "review_thread",
+      "author": "unknown",
+      "createdAt": "",
+      "updatedAt": "",
+      "location": "test/factory_compat_contract_test.dart:71",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: the FACTORY_ROOT guard misses the un-braced `$GITHUB_WORKSPACE/...` spelling**\n\nTest 2's documented contract (lines 33–35, 61–62) is \"no lane workflow points `FACTORY_ROOT` at the workspace-root `factory-agents` path\". The matcher at line 71 pins only one of the two standard GitHub Actions spellings:\n\n```yaml\nexport FACTORY_ROOT=\"${GITHUB_WORKSPACE}/factory-agents\"   # caught by line 71\nexport FACTORY_ROOT=\"$GITHUB_WORKSPACE/factory-agents\"     # NOT caught\n```\n\nVerified by executing the guard on this checkout with a probe line appended to `ci-heal.yml`:\n\n- `\"${GITHUB_WORKSPACE}/factory-agents\"` injected → test fails (exit 1) ✅\n- `\"$GITHUB_WORKSPACE/factory-agents\"` injected → **all tests pass (exit 0)** ❌ — the regression sails through while the test stays green.\n\nA future lane using the un-braced form (equally valid Actions syntax) re-points `FACTORY_ROOT` at the trip-wire path and this guard — the PR's entire deliverable — stays silent. Suggested fix: match both spellings with a RegExp (the `contains` matcher accepts one):\n\n```dart\nfinal bannedRootFactoryRoot =\n    RegExp(r'\\$\\{?GITHUB_WORKSPACE\\}?/' + tripWireSubdir);\nexpect(\n  file.readAsStringSync(),\n  isNot(contains(bannedRootFactoryRoot)),\n  reason: /* unchanged */,\n);\n```\n\n(The un-braced probe was reverted; the working tree is clean, and the braced probe confirmed the primary root-tree test fires as intended.)"
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-16:918d0525",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "⚠️ severity: IMPORTANT —\n⚠️ **IMPORTANT: the FACTORY_ROOT guard misses the un-braced `$GITHUB_WORKSPACE/...` spelling**\n\nTest 2's documented contract (lines 33–35, 61–62) is \"no lane workflow points `FACTORY_ROOT` at the workspace-root `factory-agents` path\". The matcher at line 71 pins only one of the two standard GitHub Actions spellings:\n\n```yaml\nexport FACTORY_ROOT=\"${GITHUB_WORKSPACE}/factory-agents\"   # caught by line 71\nexport FACTORY_ROOT=\"$GITHUB_WORKSPACE/factory-agents\"     # NOT caught\n```\n\nVerified by executing the guard on this checkout with a probe line appended to `ci-heal.yml`:\n\n- `\"${GITHUB_WORKSPACE}/factory-agents\"` injected → test fails (exit 1) ✅\n- `\"$GITHUB_WORKSPACE/factory-agents\"` injected → **all tests pass (exit 0)** ❌ — the regression sails through while the test stays green.\n\nA future lane using the un-braced form (equally valid Actions syntax) re-points `FACTORY_ROOT` at the trip-wire path and this guard — the PR's entire deliverable — stays silent. Suggested fix: match both spellings with a RegExp (the `contains` matcher accepts one):\n\n```dart\nfinal bannedRootFactoryRoot =\n    RegExp(r'\\$\\{?GITHUB_WORKSPACE\\}?/' + tripWireSubdir);\nexpect(\n  file.readAsStringSync(),\n  isNot(contains(bannedRootFactoryRoot)),\n  reason: /* unchanged */,\n);\n```\n\n(The un-braced probe was reverted; the working tree is clean, and the braced probe confirmed the primary root-tree test fires as intended.)"
+    },
+    {
+      "id": "pr_discussions.md:ajaxspace:2026-12-16:35ccbca7",
+      "kind": "comment",
+      "author": "ajaxspace",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "location": "pr_discussions.md",
+      "resolved": false,
+      "body": "## Automated Code Review — REQUEST_CHANGES (1 ⚠️)\n\n**Summary**: The contract test is well-aimed (verified green here, 231/231 suite, and its root-tree trip-wire provably fires under an injected regression), but the lane-workflow guard only recognizes the braced `${GITHUB_WORKSPACE}/factory-agents` spelling — the un-braced `$GITHUB_WORKSPACE/factory-agents` form, equally valid in Actions, passes the guard silently (verified exit 0 with a probe injected).\n\n**Key Issues**:\n- ⚠️ `test/factory_compat_contract_test.dart:71` — widen the matcher to a `RegExp(r'\\$\\{?GITHUB_WORKSPACE\\}?/factory-agents')` so both Actions spellings are caught (probe evidence in the inline thread).\n\n**Next Steps**:\n1. Swap the `contains(...)` literal at line 71 for the two-syntax RegExp — one-line change, keeps the documented contract true."
+    }
+  ]
+}
