@@ -1,0 +1,72 @@
+# compat-pr107-probe — live verification of the PR #107 compat symlink fix (V0)
+# and the hardening variant (exp/compat-hardening, V3) on a real ubuntu runner.
+# NO AI legs: this probe only runs scripts/compat_matrix.sh twice + a real-glue
+# smoke against the vendored factory-agents/ tree. Red = unexpected outcome.
+name: compat-pr107-probe
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch probe kit — exp/compat-hardening (V3 script + matrix tool)
+        run: |
+          mkdir -p "$RUNNER_TEMP/factory-kit"
+          cd "$RUNNER_TEMP/factory-kit"
+          git init -q
+          git remote add origin https://github.com/IstiN/dmtools-agentic-workflows.git
+          git fetch --depth 1 origin exp/compat-hardening
+          git checkout FETCH_HEAD -- scripts/
+          echo "-- kit (exp/compat-hardening) --"
+          ls scripts/
+
+      - name: Fetch probe kit — refs/pull/107/head (V0 script)
+        run: |
+          mkdir -p "$RUNNER_TEMP/factory-v0"
+          cd "$RUNNER_TEMP/factory-v0"
+          git init -q
+          git remote add origin https://github.com/IstiN/dmtools-agentic-workflows.git
+          git fetch --depth 1 origin refs/pull/107/head
+          git checkout FETCH_HEAD -- scripts/
+          echo "-- V0 head --"
+          git rev-parse FETCH_HEAD
+
+      - name: Matrix — V0 defaults (documents known NEST divergences + silent gaps)
+        run: |
+          bash "$RUNNER_TEMP/factory-kit/scripts/compat_matrix.sh" \
+            "$RUNNER_TEMP/factory-v0/scripts/fetch-factory-setup.sh"
+
+      - name: Matrix — V3 hardening (all 6 deterministic S/FAIL)
+        run: |
+          export V0_REALDIR=S V0_JUNKDIR=S V0_BROKEN=FAIL V0_PARTIAL=FAIL
+          bash "$RUNNER_TEMP/factory-kit/scripts/compat_matrix.sh" \
+            "$RUNNER_TEMP/factory-kit/scripts/fetch-factory-setup.sh"
+
+      - name: Real-glue smoke — V3 script against the vendored tree in $GITHUB_WORKSPACE
+        run: |
+          set -eu
+          ENVFILE="$RUNNER_TEMP/smoke-gh-env"
+          : > "$ENVFILE"
+          export GITHUB_ENV="$ENVFILE"
+          bash "$RUNNER_TEMP/factory-kit/scripts/fetch-factory-setup.sh"
+
+          test -L "$RUNNER_TEMP/factory-setup" \
+            || { echo "::error::smoke: $RUNNER_TEMP/factory-setup is not a symlink"; exit 1; }
+          echo "smoke1  -L $RUNNER_TEMP/factory-setup: OK"
+          [ "$(readlink "$RUNNER_TEMP/factory-setup")" = "$GITHUB_WORKSPACE/factory-agents" ] \
+            || { echo "::error::smoke: readlink=$(readlink "$RUNNER_TEMP/factory-setup") != $GITHUB_WORKSPACE/factory-agents"; exit 1; }
+          echo "smoke2  readlink == $GITHUB_WORKSPACE/factory-agents: OK"
+          test -f "$GITHUB_WORKSPACE/factory-agents/scripts/restore-fa-session.sh" \
+            || { echo "::error::smoke: restore-fa-session.sh missing in vendored tree"; exit 1; }
+          echo "smoke3  restore-fa-session.sh present: OK"
+          bash -n "$GITHUB_WORKSPACE/factory-agents/scripts/restore-fa-session.sh" \
+            || { echo "::error::smoke: bash -n failed on restore-fa-session.sh"; exit 1; }
+          echo "smoke4  bash -n restore-fa-session.sh: OK"
+          grep -F "FACTORY_ROOT=$GITHUB_WORKSPACE/factory-agents" "$ENVFILE" \
+            || { echo "::error::smoke: FACTORY_ROOT line missing in $ENVFILE"; exit 1; }
+          echo "smoke5  FACTORY_ROOT written to GITHUB_ENV file: OK"
+          echo "SMOKE: all assertions green"

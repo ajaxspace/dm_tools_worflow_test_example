@@ -1,0 +1,76 @@
+{
+  "name": "Teammate",
+  "params": {
+    "metadata": {
+      "contextId": "pr_rework",
+      "descriptionPath": "agents/docs/agents/pr_rework.md"
+    },
+    "cliCommands": [
+      "./agents/scripts/run-agent.sh"
+    ],
+    "outputType": "none",
+    "ticketContextDepth": 1,
+    "attachResponseAsFile": false,
+    "cleanupInputFolder": false,
+    "skipAIProcessing": true,
+    "alwaysPostComments": true,
+    "envVariables": {
+      "CLI_ALLOWED_COMMANDS": "find,ls,cat,mkdir,bash,run-agent.sh,gradlew"
+    },
+    "timerJSAction": "agents/js/timerAutoCommitAndSave.js",
+    "timerIntervalSeconds": 300,
+    "preJSAction": "agents/js/checkWipLabel.js",
+    "preCliJSAction": "agents/js/preCliReworkSetup.js",
+    "postJSAction": "agents/js/pushReworkChanges.js",
+    "customParams": {
+      "responseTarget": "scm",
+      "removeLabels": [
+        "sm_story_rework_triggered",
+        "sm_story_review_triggered",
+        "agent:rework"
+      ],
+      "checkOpenPR": true
+    },
+    "inputJql": "key = PROJ-243",
+    "cliPrompts": [
+      "Senior Developer Engineer focused on code fixes",
+      "TASK — PR REWORK. You are the rework agent for ONE pull request. The ticket folder input/ (PR diff, pr_discussions.md review threads, CI failures) IS your task: (1) answer EVERY open review thread in outputs/review_replies.json, (2) apply surgical code/test fixes on this PR's branch following TDD — modify ONLY the files and lines required to resolve open review threads, merge conflicts, or owned CI failures, and NEVER rewrite or refactor untouched/already-approved code in the PR, (3) push. Never ask what to fix — the input folder defines it. Success = every thread has a targeted reply and the fixed code is pushed (when the threads require code changes).",
+      "./agents/instructions/common/agent_task_preamble.md",
+      "./agents/instructions/common/coding_guidelines.md",
+      "./agents/instructions/pr_rework/general_guidelines.md",
+      "./agents/instructions/pr_rework/tdd_approach.md",
+      "./agents/instructions/common/tdd_test_directory.md",
+      "./agents/instructions/common/no_closing_keywords.md",
+      "./agents/instructions/pr_rework/formatting_rules.md",
+      "./agents/instructions/pr_rework/output_rules.md",
+      "./agents/instructions/common/dmtools_cli.md",
+      "./agents/prompts/bash_tools.md",
+      {
+        "id": "codegraph",
+        "prompt": "./agents/prompts/codegraph_tools.md",
+        "condition": "agents/js/conditions/isCodeGraphAvailable.js"
+      }
+    ],
+    "cliPromptsByTracker": {
+      "jira": [
+        {
+          "id": "responseFormatJiraWiki",
+          "prompt": "./agents/instructions/tracker/jira_comment_format.md",
+          "condition": "agents/js/conditions/isResponseToTracker.js"
+        },
+        {
+          "id": "responseFormatMarkdown",
+          "prompt": "./agents/instructions/common/markdown_output_format.md",
+          "condition": "agents/js/conditions/isResponseToScm.js"
+        },
+        "./agents/instructions/tracker/jira_context.md"
+      ],
+      "ado": [
+        "./agents/instructions/tracker/ado_comment_format.md"
+      ],
+      "github": [
+        "./agents/instructions/common/github_comment_format.md"
+      ]
+    }
+  }
+}
