@@ -4,8 +4,14 @@
 # smoke against the vendored factory-agents/ tree. Red = unexpected outcome.
 name: compat-pr107-probe
 
+# NOTE: workflow_dispatch alone is not dispatchable from a canary branch — GH
+# registers dispatchable workflows only from the default branch (main, which
+# must NOT be touched). The canary-scoped push trigger below runs this exact
+# file from the pushed branch SHA instead; each canary push == one probe run.
 on:
   workflow_dispatch: {}
+  push:
+    branches: [canary/compat-pr107-probe]
 
 jobs:
   probe:
