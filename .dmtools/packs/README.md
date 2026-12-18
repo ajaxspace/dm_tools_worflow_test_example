@@ -12,7 +12,7 @@ the repo keeps working even if that repository disappears entirely.
 | Source release | `agents-rel-20261215-100458` (published 2026-12-15T10:05Z) |
 | Snapshot content | 81 agent `<agent>-<version>.zip` + 81 `.zip.sha256` sidecars + `catalog.json` |
 | Vendored bytes | ~44 MB |
-| Machine setup | `factory-agents/` at the repo root (see below — consumed in place by the factory compat path; gh-178 resolved upstream) |
+| Machine setup | `.dmtools/factory-setup.zip` + `.sha256` (see below — local mode: unpacked by the factory fetch script, upstream #109) |
 | Snapshot provenance knob | repo variable `vars.AGENTS_VERSION = agents-rel-20261215-100458` (documents the source; also pins the factory-sm lane) |
 
 ## What consumes these packs
@@ -31,11 +31,12 @@ the resolver reads the embedded `manifest.json`, unpacks, and enforces the
 per-file sha256 + mode inventory — **no network, no registry, no
 `DMTOOLS_PACK_REGISTRY`** anywhere in this repo's workflows.
 
-## The factory-agents/ tree at the repo root (workflow glue, also vendored)
+## The setup artifact (.dmtools/factory-setup.zip — local mode)
 
-`factory-agents/` (repo root) is the commit-time copy of the
-`factory-setup-20261215100455.zip` release asset (built by upstream
-`ci/release_packs.mjs` from the same tag commit):
+The setup layer ships as a SEALED ARTIFACT, not as an editable tree:
+`.dmtools/factory-setup.zip` + its `.sha256` sidecar are the byte-exact
+copies of the upstream release asset `factory-setup-20261215100455.zip`
+(built by `ci/release_packs.mjs` from the same tag commit). Content:
 
 - `setup/` — the toolbelt the factory legs execute (`install.sh`,
   `cache.sh`, `fa-session.sh`, `review-verdict.sh`, …)
@@ -49,22 +50,29 @@ per-file sha256 + mode inventory — **no network, no registry, no
   `ticketKeyShapes.js` (required by `report-leg-failure.sh`)
 - `SHA256SUMS` — integrity inventory of everything above
 
-The tree sits at the repo ROOT by design: the dmtools-agentic-workflows
-glue's `fetch-factory-setup.sh` compat branch detects it
-(`→ compat: factory-agents/ tree is mounted — it wins (FACTORY_ROOT=tree)`),
-exports `FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents` **instead of
-downloading anything from IstiN/dmtools-agents**, and — since upstream
-merged the compat fix (IstiN/dmtools-agentic-workflows #107 + #108,
-main `b701e07`) — also materializes the 12
-`${RUNNER_TEMP}/factory-setup/` literals in `factory-teammate.yml` as a
-symlink to this tree (destination `rm -rf`'d first; the two integrity
-guards `setup/cache.sh` + `configs/pr_review.json` run before anything is
-touched). The gh-178 starvation signature ("compat wins, nothing populates
-`RUNNER_TEMP/factory-setup`" — runs 49860580437/49811854508) is therefore
-obsolete, and the gh-178 demote workaround (tree under
-`.dmtools/factory-agents/`) is reverted. The polygon-owned workflows
-(ci-heal, token-burn-kicker) point `FACTORY_ROOT` at the root tree
-directly. The two remaining runtime fetches are unchanged (factory kit:
+**Why an artifact and not a tree** (two factory deployment modes): the
+tree mode (transparent — `factory-agents/` mounted at the repo root,
+upstream compat path, #107/#108) allows editing the setup scripts in
+place — which historically let an agent restructure the vendored layout
+with the best intentions (gh-178 demote, reverted). This repo runs the
+LOCAL mode (upstream IstiN/dmtools-agentic-workflows #109): the zip is
+unpacked at run start by the factory's own fetch script —
+`FACTORY_SETUP_ZIP` / `factory_setup_zip` input — with the `.sha256`
+sidecar verified first (mismatch = loud `::error::`). Updating the setup
+layer = replacing BOTH files together from the next release asset; any
+drift between zip and sidecar is caught locally by
+`test/factory_compat_contract_test.dart` and on the runner by the fetch
+script.
+
+**Consumers** (zero dmtools-agents downloads either way):
+
+- ai-teammate legs — `factory-teammate.yml` input
+  `factory_setup_zip: .dmtools/factory-setup.zip`;
+- ci-heal / token-burn-kicker — call the factory fetch script from the
+  factory-kit (main) with `FACTORY_SETUP_ZIP` pointing at the artifact,
+  `FACTORY_ROOT` at `${RUNNER_TEMP}/factory-setup`.
+
+The two remaining runtime fetches are unchanged (factory kit:
 IstiN/dmtools-agentic-workflows; dmtools CLI: epam/dmtools-dart releases).
 
 ## Bumping the snapshot
@@ -77,11 +85,10 @@ IstiN/dmtools-agentic-workflows; dmtools CLI: epam/dmtools-dart releases).
    `pr_rework-0.1.386.*` until the therapy experiment closes.
 4. Update `catalog.json` with the new release's copy.
 5. Bump `parent.path` in the affected `.dmtools/runners/fa-*.json`.
-6. Refresh `.dmtools/factory-agents/` from the SAME tag: download that
-   release's `factory-setup-*.zip` and extract it over
-   `.dmtools/factory-agents/` (or
-   `git archive <tag> setup scripts` + the engine scripts/configs mapping —
-   the zip is the assembled form and is what the compat path would fetch).
+6. Refresh the setup artifact from the SAME tag: download that release's
+   `factory-setup-*.zip` and its `.sha256` sidecar, commit BOTH as
+   `.dmtools/factory-setup.zip(.sha256)` — never one without the other
+   (the contract test recomputes the hash and goes red on drift).
 7. Update `vars.AGENTS_VERSION` to the new tag (repo settings) so the
    snapshot provenance knob and the factory-sm lane point at it.
 8. Never hand-compile a zip: agent changes go upstream via PRs to
@@ -93,9 +100,13 @@ Every zip carries its committed sidecar, exactly as shipped upstream:
 
     shasum -a 256 -c .dmtools/packs/<agent>-<version>.zip.sha256
 
-The factory-agents tree is inventoried by its own `SHA256SUMS`:
+The setup artifact carries its committed sidecar too — verify it the same
+way (the contract test does exactly this):
 
-    (cd .dmtools/factory-agents && sha256sum -c SHA256SUMS)
+    shasum -a 256 .dmtools/factory-setup.zip   # compare with .sha256's hash field
+
+Note `shasum -c` wants the sidecar's embedded FILENAME to match, and the
+sidecar keeps the original asset name — compare the hash fields instead.
 
 ## Rollback
 

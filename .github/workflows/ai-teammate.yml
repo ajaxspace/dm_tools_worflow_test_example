@@ -130,6 +130,10 @@ jobs:
     uses: IstiN/dmtools-agentic-workflows/.github/workflows/factory-teammate.yml@main
     with:
       runner: ubuntu-latest
+      # Local mode: unpack the committed setup artifact instead of
+      # downloading factory-setup from IstiN/dmtools-agents (zero-fetch;
+      # sidecar verified by the fetch script — upstream #109).
+      factory_setup_zip: .dmtools/factory-setup.zip
       issue: ${{ github.event.issue.number || github.event.inputs.issue }}
       leg: ${{ github.event.inputs.leg || '' }}
       reason: ${{ github.event.inputs.reason || github.event_name }}

@@ -433,12 +433,17 @@ jobs:
             export DMTOOLS_VERSION="$(gh release view --repo epam/dmtools-dart --json tagName --jq .tagName)"
             echo "dmtools CLI: latest resolved to ${DMTOOLS_VERSION}"
           fi
-          # FACTORY_ROOT: the vendored factory-agents/ tree at this repo's
-          # root (commit-time copy of IstiN/dmtools-agents
-          # @ agents-rel-20261215-100458) — install-fa-cli.sh dispatches
-          # setup/install.sh "fa:<ver>" through it. No dmtools-agents
-          # fetch: the tree ships in-repo.
-          export FACTORY_ROOT="${GITHUB_WORKSPACE}/factory-agents"
+          # FACTORY_SETUP_ZIP -> the factory's own fetch script (factory-kit,
+          # main) unpacks the LOCAL setup artifact (.dmtools/factory-setup.zip,
+          # commit-time copy of the factory-setup-20261215100455.zip asset of
+          # IstiN/dmtools-agents @ agents-rel-20261215-100458) into
+          # ${RUNNER_TEMP}/factory-setup, verifying the .sha256 sidecar first
+          # (mismatch = loud ::error::). Zero dmtools-agents fetch: the zip
+          # ships in-repo. install-fa-cli.sh dispatches setup/install.sh
+          # "fa:<ver>" through FACTORY_ROOT.
+          export FACTORY_SETUP_ZIP="${GITHUB_WORKSPACE}/.dmtools/factory-setup.zip"
+          bash -e "$KIT/scripts/fetch-factory-setup.sh"
+          export FACTORY_ROOT="${RUNNER_TEMP}/factory-setup"
           bash "$KIT/scripts/install-dmtools-cli.sh"
           bash "$KIT/scripts/install-fa-cli.sh"
           echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"

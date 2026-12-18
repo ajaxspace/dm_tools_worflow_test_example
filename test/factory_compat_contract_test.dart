@@ -2,107 +2,95 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-/// Factory-compat contract (gh-178 resolved upstream).
+/// Factory-setup artifact contract (local mode, upstream #109).
 ///
-/// The AI Teammate legs run through the reusable factory workflow
-/// (IstiN/dmtools-agentic-workflows `factory-teammate.yml`). Its
-/// `fetch-factory-setup.sh` compat branch:
+/// The setup layer ships as a SEALED ARTIFACT — a committed zip + .sha256
+/// sidecar — and is never edited in place. Consumers:
 ///
-///     if [ -d "${GITHUB_WORKSPACE}/factory-agents" ]; then
-///       echo "FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents" >> "$GITHUB_ENV"
-///       [integrity guards: setup/cache.sh + configs/pr_review.json]
-///       rm -rf "${RUNNER_TEMP}/factory-setup"
-///       ln -sfn "${GITHUB_WORKSPACE}/factory-agents" "${RUNNER_TEMP}/factory-setup"
-///       exit 0
-///     fi
+///  - ai-teammate legs: `factory_teammate.yml` fetch step unpacks the local
+///    zip (input `factory_setup_zip`, upstream IstiN/dmtools-agentic-workflows
+///    #109) into `${RUNNER_TEMP}/factory-setup`, verifying the sidecar first;
+///  - ci-heal / token-burn-kicker lanes: call the same factory fetch script
+///    with `FACTORY_SETUP_ZIP` pointing at the artifact.
 ///
-/// Upstream merged the compat fix (#107: symlink backing the 12
-/// `${RUNNER_TEMP}/factory-setup/` literals in `factory-teammate.yml`) plus
-/// the hardening (#108: `rm -rf` destination + the two integrity guards) —
-/// main `b701e07`. A workspace-root `factory-agents/` tree therefore no
-/// longer starves the legs: the compat branch exposes the tree AT the
-/// literals' path and downloads nothing from IstiN/dmtools-agents. The
-/// root-level vendored tree is the supported zero-fetch layout — gh-178's
-/// demote workaround (tree under `.dmtools/factory-agents/`) is reverted.
+/// Updating the setup layer = replacing BOTH files together (new zip +
+/// recomputed sidecar). A casual in-place script edit is impossible by
+/// construction; tampering requires a deliberate repack + hash update, and
+/// any drift between the zip and its sidecar fails THIS test locally and
+/// the fetch script on the runner (loud ::error::).
 ///
 /// The contract:
-///   1. the repo root ships a `factory-agents/` tree passing the factory's
-///      two compat guards (`setup/cache.sh`, `configs/pr_review.json`);
-///   2. exactly one vendored copy — no stale `.dmtools/factory-agents/`;
-///   3. lane workflows point `FACTORY_ROOT` at the workspace-root tree.
+///   1. the artifact exists (`factory-setup.zip` + sidecar) and the zip
+///      hash MATCHES the sidecar (recomputed here);
+///   2. no factory-agents/ tree at the repo root (the tree layout is the
+///      factory's transparent mode — this repo runs the local/ artifact
+///      mode; a reintroduced tree would silently switch modes);
+///   3. every consumer references the artifact (lanes + the ai-teammate
+///      factory input).
 
-const laneWorkflows = <String>[
+const artifactZip = '.dmtools/factory-setup.zip';
+const artifactSidecar = '$artifactZip.sha256';
+const rootTree = 'factory-agents';
+const consumers = <String>[
   '.github/workflows/ci-heal.yml',
   '.github/workflows/token-burn-kicker.yml',
+  '.github/workflows/ai-teammate.yml',
 ];
 
-const vendoredTree = 'factory-agents';
-const guardFiles = <String>['setup/cache.sh', 'configs/pr_review.json'];
-const demotedPath = '.dmtools/factory-agents';
+Future<String> _sha256Hex(String path) async {
+  for (final bin in ['sha256sum', 'shasum']) {
+    final res = await Process.run(bin, bin == 'shasum' ? ['-a', '256', path] : [path]);
+    if (res.exitCode == 0) {
+      return (res.stdout as String).trim().split(RegExp(r'\s+')).first;
+    }
+  }
+  fail('no sha256 tool found (sha256sum/shasum) to verify $path');
+}
 
 void main() {
   test(
-      'repo root ships a factory-agents/ tree passing the factory '
-      'compat guards', () {
-    final root = Directory(vendoredTree);
-    expect(
-      root.existsSync(),
-      isTrue,
-      reason: 'The vendored tree at the workspace root is the zero-fetch '
-          'glue source: the factory compat branch (upstream #107+#108, '
-          'main b701e07) consumes it in place and materializes '
-          r'${RUNNER_TEMP}/factory-setup/ from it. A missing tree silently '
-          'falls back to the dmtools-agents release download.',
-    );
-    for (final rel in guardFiles) {
-      expect(
-        File('$vendoredTree/$rel').existsSync(),
-        isTrue,
-        reason: 'fetch-factory-setup.sh compat guards require '
-            '$rel — an incomplete tree must fail here (contract) rather '
-            'than on the runner (loud ::error:: in the fetch step).',
-      );
-    }
+      'setup artifact exists and its hash matches the committed sidecar',
+      () async {
+    expect(File(artifactZip).existsSync(), isTrue,
+        reason: '$artifactZip is the setup layer — the repo has no other '
+            'factory provisioning source');
+    expect(File(artifactSidecar).existsSync(), isTrue,
+        reason: 'the sidecar is the tamper tripwire — without it the zip is '
+            'unverified both here and on the runner');
+    final actual = await _sha256Hex(artifactZip);
+    final expected =
+        File(artifactSidecar).readAsStringSync().trim().split(RegExp(r'\s+')).first;
+    expect(actual, expected,
+        reason: 'zip content drifted from its committed sidecar. If the '
+            'change is intended, repack and re-commit BOTH files together; '
+            'otherwise restore the committed zip.');
   });
 
   test(
-      'exactly one vendored copy — no stale .dmtools/factory-agents '
-      '(gh-178 demote leftover)', () {
+      'no factory-agents/ tree at the repo root '
+      '(this deployment runs the local/artifact mode, not the tree mode)',
+      () {
     expect(
-      Directory(demotedPath).existsSync(),
+      Directory(rootTree).existsSync(),
       isFalse,
-      reason: 'The gh-178 demote moved the tree under $demotedPath/ while '
-          'the upstream compat path was broken. That layout is reverted; '
-          'a leftover duplicate would drift from the root tree — the root '
-          'copy is the single source of truth.',
+      reason: 'A workspace-root $rootTree/ tree makes the factory compat '
+          'branch win over the committed artifact (tree mode = transparent '
+          'deployment). This repo sealed the setup layer into '
+          '$artifactZip (gh-178 demote/revert history); keep exactly one '
+          'setup source — the artifact.',
     );
   });
 
-  test(
-      'lane workflows point FACTORY_ROOT at the workspace-root '
-      'factory-agents tree', () {
-    expect(laneWorkflows, hasLength(greaterThanOrEqualTo(2)),
-        reason: 'both vendoring lanes must stay covered');
-    final rootRef =
-        RegExp(r'\$\{?GITHUB_WORKSPACE\}?/' + RegExp.escape(vendoredTree));
-    for (final path in laneWorkflows) {
+  test('every consumer references the setup artifact', () {
+    for (final path in consumers) {
       final file = File(path);
       expect(file.existsSync(), isTrue, reason: '$path should exist');
-      final body = file.readAsStringSync();
       expect(
-        body,
-        matches(rootRef),
-        reason: '$path must export FACTORY_ROOT pointing at the '
-            'workspace-root $vendoredTree/ tree (braced or un-braced '
-            'GITHUB_WORKSPACE spelling) — that is the vendored glue the '
-            'factory compat path consumes in place.',
-      );
-      expect(
-        body,
-        isNot(contains(demotedPath)),
-        reason: '$path still references the reverted gh-178 demote path '
-            '$demotedPath/ — it no longer exists; point FACTORY_ROOT at '
-            'the workspace-root $vendoredTree/ tree.',
+        file.readAsStringSync(),
+        contains('factory-setup.zip'),
+        reason: '$path must provision from the committed artifact '
+            '($artifactZip) — not from a checkout/download of '
+            'IstiN/dmtools-agents (zero-fetch contract).',
       );
     }
   });
