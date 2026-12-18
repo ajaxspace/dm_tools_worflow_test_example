@@ -2,79 +2,95 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-/// Factory-compat trip-wire contract (gh-178 regression guard).
+/// Factory-setup artifact contract (local mode, upstream #109).
 ///
-/// The AI Teammate legs run through the reusable factory workflow
-/// (IstiN/dmtools-agentic-workflows `factory-teammate.yml`). Its
-/// `fetch-factory-setup.sh` step has a compat branch:
+/// The setup layer ships as a SEALED ARTIFACT — a committed zip + .sha256
+/// sidecar — and is never edited in place. Consumers:
 ///
-///     if [ -d "${GITHUB_WORKSPACE}/factory-agents" ]; then
-///       echo "FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents" >> "$GITHUB_ENV"
-///       exit 0
-///     fi
+///  - ai-teammate legs: `factory_teammate.yml` fetch step unpacks the local
+///    zip (input `factory_setup_zip`, upstream IstiN/dmtools-agentic-workflows
+///    #109) into `${RUNNER_TEMP}/factory-setup`, verifying the sidecar first;
+///  - ci-heal / token-burn-kicker lanes: call the same factory fetch script
+///    with `FACTORY_SETUP_ZIP` pointing at the artifact.
 ///
-/// A `factory-agents/` directory at the WORKSPACE ROOT makes the compat
-/// branch win and exit WITHOUT populating `${RUNNER_TEMP}/factory-setup/`.
-/// Every leg step that invokes a script under that literal RUNNER_TEMP path
-/// (`restore-fa-session.sh`, `fa-trace-watchdog.sh`, `publish-token-usage.sh`,
-/// `persist-fa-session.sh`, `persist-fa-memory.sh`, `close-rework-cycle.sh`,
-/// `collect-fa-crash-log.sh`) then dies with "No such file or directory" —
-/// the deterministic pr-176 red signature (runs 49860580437, 49811854508,
-/// live log line: "→ compat: factory-agents/ tree is mounted — it wins").
-///
-/// The tree itself is still welcome in the repo — vendored under
-/// `.dmtools/factory-agents/` (where the compat check never looks) the
-/// polygon lanes keep their zero-external-fetch FACTORY_ROOT while the
-/// factory's normal zip-download path materializes
-/// `${RUNNER_TEMP}/factory-setup/` for the ai-teammate legs again.
+/// Updating the setup layer = replacing BOTH files together (new zip +
+/// recomputed sidecar). A casual in-place script edit is impossible by
+/// construction; tampering requires a deliberate repack + hash update, and
+/// any drift between the zip and its sidecar fails THIS test locally and
+/// the fetch script on the runner (loud ::error::).
 ///
 /// The contract:
-///   1. the repo root never ships a `factory-agents/` directory;
-///   2. no lane workflow points `FACTORY_ROOT` at the workspace-root
-///      `factory-agents` path (the trip-wire must stay demoted even if a
-///      lane re-introduces a vendored tree elsewhere).
+///   1. the artifact exists (`factory-setup.zip` + sidecar) and the zip
+///      hash MATCHES the sidecar (recomputed here);
+///   2. no factory-agents/ tree at the repo root (the tree layout is the
+///      factory's transparent mode — this repo runs the local/ artifact
+///      mode; a reintroduced tree would silently switch modes);
+///   3. every consumer references the artifact (lanes + the ai-teammate
+///      factory input).
 
-const laneWorkflows = <String>[
+const artifactZip = '.dmtools/factory-setup.zip';
+const artifactSidecar = '$artifactZip.sha256';
+const rootTree = 'factory-agents';
+const consumers = <String>[
   '.github/workflows/ci-heal.yml',
   '.github/workflows/token-burn-kicker.yml',
+  '.github/workflows/ai-teammate.yml',
 ];
 
-const tripWireSubdir = 'factory-agents';
+Future<String> _sha256Hex(String path) async {
+  for (final bin in ['sha256sum', 'shasum']) {
+    final res = await Process.run(bin, bin == 'shasum' ? ['-a', '256', path] : [path]);
+    if (res.exitCode == 0) {
+      return (res.stdout as String).trim().split(RegExp(r'\s+')).first;
+    }
+  }
+  fail('no sha256 tool found (sha256sum/shasum) to verify $path');
+}
 
 void main() {
   test(
-      'repo root ships no factory-agents/ tree '
-      '(factory compat trip-wire stays demoted)', () {
-    final root = Directory(tripWireSubdir);
-    expect(
-      root.existsSync(),
-      isFalse,
-      reason: 'A workspace-root factory-agents/ directory makes the factory '
-          'fetch-factory-setup.sh compat branch win and exit without '
-          r'populating ${RUNNER_TEMP}/factory-setup/, so every '
-          'ai-teammate persist/restore step dies with "No such file or '
-          'directory" (gh-178, pr-176 runs 49860580437/49811854508). '
-          'Vendor the tree under .dmtools/factory-agents/ instead.',
-    );
+      'setup artifact exists and its hash matches the committed sidecar',
+      () async {
+    expect(File(artifactZip).existsSync(), isTrue,
+        reason: '$artifactZip is the setup layer — the repo has no other '
+            'factory provisioning source');
+    expect(File(artifactSidecar).existsSync(), isTrue,
+        reason: 'the sidecar is the tamper tripwire — without it the zip is '
+            'unverified both here and on the runner');
+    final actual = await _sha256Hex(artifactZip);
+    final expected =
+        File(artifactSidecar).readAsStringSync().trim().split(RegExp(r'\s+')).first;
+    expect(actual, expected,
+        reason: 'zip content drifted from its committed sidecar. If the '
+            'change is intended, repack and re-commit BOTH files together; '
+            'otherwise restore the committed zip.');
   });
 
   test(
-      'lane workflows never point FACTORY_ROOT at the workspace-root '
-      'factory-agents path', () {
-    expect(laneWorkflows, hasLength(greaterThanOrEqualTo(2)),
-        reason: 'both vendoring lanes must stay covered');
-    for (final path in laneWorkflows) {
+      'no factory-agents/ tree at the repo root '
+      '(this deployment runs the local/artifact mode, not the tree mode)',
+      () {
+    expect(
+      Directory(rootTree).existsSync(),
+      isFalse,
+      reason: 'A workspace-root $rootTree/ tree makes the factory compat '
+          'branch win over the committed artifact (tree mode = transparent '
+          'deployment). This repo sealed the setup layer into '
+          '$artifactZip (gh-178 demote/revert history); keep exactly one '
+          'setup source — the artifact.',
+    );
+  });
+
+  test('every consumer references the setup artifact', () {
+    for (final path in consumers) {
       final file = File(path);
       expect(file.existsSync(), isTrue, reason: '$path should exist');
       expect(
         file.readAsStringSync(),
-        isNot(contains(
-            RegExp(r'\$\{?GITHUB_WORKSPACE\}?/' + tripWireSubdir))),
-        reason: '$path must not export FACTORY_ROOT pointing at the '
-            'workspace-root $tripWireSubdir/ tree (braced or un-braced '
-            'GITHUB_WORKSPACE spelling) — that path is the '
-            'factory compat trip-wire (gh-178). Point it at '
-            '.dmtools/$tripWireSubdir/ instead.',
+        contains('factory-setup.zip'),
+        reason: '$path must provision from the committed artifact '
+            '($artifactZip) — not from a checkout/download of '
+            'IstiN/dmtools-agents (zero-fetch contract).',
       );
     }
   });

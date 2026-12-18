@@ -5,3 +5,4 @@ __pycache__/
 heal-context.json
 input/
 outputs/
+.idea/
