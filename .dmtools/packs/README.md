@@ -12,7 +12,7 @@ the repo keeps working even if that repository disappears entirely.
 | Source release | `agents-rel-20261215-100458` (published 2026-12-15T10:05Z) |
 | Snapshot content | 81 agent `<agent>-<version>.zip` + 81 `.zip.sha256` sidecars + `catalog.json` |
 | Vendored bytes | ~44 MB |
-| Machine setup | `.dmtools/factory-agents/` (see below — never at the repo root, gh-178) |
+| Machine setup | `factory-agents/` at the repo root (see below — consumed in place by the factory compat path; gh-178 resolved upstream) |
 | Snapshot provenance knob | repo variable `vars.AGENTS_VERSION = agents-rel-20261215-100458` (documents the source; also pins the factory-sm lane) |
 
 ## What consumes these packs
@@ -31,9 +31,9 @@ the resolver reads the embedded `manifest.json`, unpacks, and enforces the
 per-file sha256 + mode inventory — **no network, no registry, no
 `DMTOOLS_PACK_REGISTRY`** anywhere in this repo's workflows.
 
-## The .dmtools/factory-agents/ tree (workflow glue, also vendored)
+## The factory-agents/ tree at the repo root (workflow glue, also vendored)
 
-`.dmtools/factory-agents/` is the commit-time copy of the
+`factory-agents/` (repo root) is the commit-time copy of the
 `factory-setup-20261215100455.zip` release asset (built by upstream
 `ci/release_packs.mjs` from the same tag commit):
 
@@ -49,24 +49,23 @@ per-file sha256 + mode inventory — **no network, no registry, no
   `ticketKeyShapes.js` (required by `report-leg-failure.sh`)
 - `SHA256SUMS` — integrity inventory of everything above
 
-The dmtools-agentic-workflows glue would detect this tree if it sat at the
-repo ROOT: its `fetch-factory-setup.sh` compat branch logs
-`→ compat: factory-agents/ tree is mounted — it wins (FACTORY_ROOT=tree)`
-and exports `FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents` **instead of
-downloading anything from IstiN/dmtools-agents** — and exits WITHOUT
-populating `${RUNNER_TEMP}/factory-setup/`. Every ai-teammate leg step that
-invokes a script under that literal RUNNER_TEMP path
-(`restore-fa-session.sh`, `persist-fa-session.sh`, `persist-fa-memory.sh`,
-`close-rework-cycle.sh`, `collect-fa-crash-log.sh`, `fa-trace-watchdog.sh`,
-`publish-token-usage.sh`) then dies with "No such file or directory" —
-the deterministic pr-176 red that filed gh-178 (runs 49860580437,
-49811854508). The tree therefore lives under `.dmtools/factory-agents/`,
-where the compat check never looks: the factory's zip-download path keeps
-materializing `${RUNNER_TEMP}/factory-setup/` for the ai-teammate legs, and
-the polygon-owned workflows (ci-heal, token-burn-kicker) point
-`FACTORY_ROOT` at `.dmtools/factory-agents/` directly — the two remaining
-runtime fetches are unchanged (factory kit: IstiN/dmtools-agentic-workflows;
-dmtools CLI: epam/dmtools-dart releases).
+The tree sits at the repo ROOT by design: the dmtools-agentic-workflows
+glue's `fetch-factory-setup.sh` compat branch detects it
+(`→ compat: factory-agents/ tree is mounted — it wins (FACTORY_ROOT=tree)`),
+exports `FACTORY_ROOT=${GITHUB_WORKSPACE}/factory-agents` **instead of
+downloading anything from IstiN/dmtools-agents**, and — since upstream
+merged the compat fix (IstiN/dmtools-agentic-workflows #107 + #108,
+main `b701e07`) — also materializes the 12
+`${RUNNER_TEMP}/factory-setup/` literals in `factory-teammate.yml` as a
+symlink to this tree (destination `rm -rf`'d first; the two integrity
+guards `setup/cache.sh` + `configs/pr_review.json` run before anything is
+touched). The gh-178 starvation signature ("compat wins, nothing populates
+`RUNNER_TEMP/factory-setup`" — runs 49860580437/49811854508) is therefore
+obsolete, and the gh-178 demote workaround (tree under
+`.dmtools/factory-agents/`) is reverted. The polygon-owned workflows
+(ci-heal, token-burn-kicker) point `FACTORY_ROOT` at the root tree
+directly. The two remaining runtime fetches are unchanged (factory kit:
+IstiN/dmtools-agentic-workflows; dmtools CLI: epam/dmtools-dart releases).
 
 ## Bumping the snapshot
 
